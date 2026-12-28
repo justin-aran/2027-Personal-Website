@@ -5,9 +5,11 @@ import { figure } from './figure.js';
 import { performance as staging, EYE } from './performance.js';
 import { lens as optics } from './lens.js';
 import { glass as glassware, PANES } from './glass.js';
-import { portraits, standee, impossible, rings, streaks, zoetrope } from './pictures.js';
+import { portraits, impossible, rings, streaks, zoetrope } from './pictures.js';
 import { sound } from './sound.js';
 import { theme, isNight } from './theme.js';
+import { cursor } from './cursor.js';
+import { rail } from './rail.js';
 import { motion, whereabouts } from './motion.js';
 
 const { clamp, smoothstep, lerp, radToDeg, degToRad } = THREE.MathUtils;
@@ -27,6 +29,8 @@ try {
 }
 motion();
 theme(document.getElementById('theme'));
+rail(sections);
+cursor();
 if (renderer) start();
 
 async function start() {
@@ -46,7 +50,6 @@ async function start() {
     shards: shards('Hello', shared),
     lines: measureLines(),
     portraits: portraits('./me/pup.webp', './me/gdg.webp', './me/sk.webp'),
-    standee: standee('./me/wave.webp', 1476 / 800, shared),
     impossible: impossible(innerWidth < innerHeight),
     rings: rings(),
     streaks: streaks(shared),
@@ -105,16 +108,6 @@ async function start() {
     name.scale.setScalar(size);
     name.position.set(portrait ? (left + right - size) / 2 : left, bottom + size * tall, WALL);
   }
-  // Beside the last words on wide screens, between them and "Hello" on tall ones
-  function placeStandee() {
-    const { fov, sx, sy, lift } = keys.aligned, D = 9.5, mesh = rooms.standee.userData.mesh;
-    lens(fov, sx, sy, lift);
-    const P = camera.projectionMatrix.elements, x = (ndc) => ((ndc + P[8]) * D) / P[0], y = (ndc) => ((ndc + P[9]) * D) / P[5];
-    const words = document.querySelector('.contact .text'), floor = portrait ? 1 - (2 * (words.offsetTop - 8)) / H : -1;
-    const head = portrait ? -.125 * Math.min(.6 + .6 * W / H, 1.02) * P[5] - P[9] : .3;
-    const tall = Math.min(y(head) - y(floor), portrait ? 9 : 5.2), wide = Math.min(tall / 1.845, (x(1) - x(-1)) * (portrait ? .27 : .235));
-    mesh.scale.setScalar(wide); mesh.position.set(portrait ? 0 : x(-1) + wide * .62, y(floor), -D);
-  }
   function measure() {
     W = innerWidth; H = canvas.clientHeight; portrait = W < H; shape = portrait ? 'tall' : W / H < 1.55 ? 'narrow' : 'wide';
     renderer.setPixelRatio(Math.min(devicePixelRatio, portrait ? 2 : 1.75) * quality);
@@ -126,7 +119,6 @@ async function start() {
     middles = swinging.map((s) => s.offsetTop + s.offsetHeight / 2);
     centres[0] = 0; centres[centres.length - 1] = max;
     hangName(rooms.atrium.userData.lettering);
-    placeStandee();
     const fit = Math.min(.6 + .6 * W / H, 1.02); // the word spans the screen at any shape
     rooms.shards.scale.set(fit, fit, 1);
   }
@@ -139,8 +131,10 @@ async function start() {
     return i + clamp((y - centres[i]) / Math.max(1, centres[i + 1] - centres[i]), 0, 1);
   }
 
+  const ray = new THREE.Raycaster(); let onWall = false; // is the mouse over the scene, not over words?
   const pointer = new THREE.Vector2(), eased = new THREE.Vector2(), last = new THREE.Vector2();
   addEventListener('pointermove', (e) => {
+    onWall = e.pointerType === 'mouse' && !e.target.closest?.('.text, .label, .bar, .rail');
     if (e.pointerType === 'mouse') pointer.set((e.clientX / W) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   }, { passive: true });
 
@@ -166,7 +160,7 @@ async function start() {
     if (!still) shared.uTime.value += dt * (1 + haste * 4); // everything on display hurries with you
 
     const late = +isNight();
-    if (dusk !== late) nightfall(still ? late : clamp(dusk + Math.sign(late - dusk) * dt / .7, 0, 1));
+    if (dusk !== late) nightfall(still ? late : clamp(dusk + Math.sign(late - dusk) * Math.min(.5, gap) / .7, 0, 1));
 
     const i = Math.min(Math.floor(u), stops.length - 2), a = stops[i], b = stops[i + 1];
     const f = u - i, t = lerp(f, smoothstep(f, 0, 1), .8); // linger at each stop
@@ -206,8 +200,12 @@ async function start() {
     rooms.shards.userData.show.value = smoothstep(u, at.art + .4, at.scatter);
     rooms.portraits.visible = u > at.inside + .35 && u < at.art - .3;
     rooms.zoetrope.visible = u > at.side3 + .3 && u < at.scatter - .1;
-    if (!still) rooms.zoetrope.userData.drum.rotation.y += dt * (.14 + speed * 3.2);
-    rooms.standee.userData.show.value = still ? 1 : smoothstep(u, at.turn + .35, at.aligned - .08); rooms.standee.visible = u > at.turn + .35;
+    if (rooms.zoetrope.visible) {
+      const { drum, posters } = rooms.zoetrope.userData; let held = null;
+      if (onWall && haste < .2) { ray.setFromCamera(pointer, camera); held = ray.intersectObjects(posters, false)[0]?.object ?? null; }
+      for (const p of posters) p.position.z += ((p === held ? 4.15 : 3.5) - p.position.z) * (1 - Math.exp(-dt * 9));
+      if (!still) drum.rotation.y += dt * ((held ? .02 : .14) + speed * 3.2);
+    }
     const joined = 1 - smoothstep(Math.abs(u - at.iso), .35, .8); rooms.impossible.visible = joined > .01; rooms.impossible.userData.fade(joined);
     rooms.rings.userData.fade.value = (1 - smoothstep(Math.abs(u - at.threshold), .1, .5)) * .42; rooms.rings.visible = rooms.rings.userData.fade.value > .01;
     glass.panes.visible = rooms.corridor.visible;

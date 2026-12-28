@@ -61,7 +61,7 @@ const keys = {
   art:       { pos: ART.clone().add(V(-3.5, 3.4, 11.5)), look: ART, fov: 38, sx: -0.21, sy: 0.2, roll: -5, roomy: 1.4, aim: true, room: 'end' },
   scatter:   { pos: from(4, 7, 4), look: from(11, 0, 0), fov: 50, sx: -0.31, sy: 0.16, roll: 10, focus: 10, aim: true, room: 'end' },
   turn:      { pos: from(8, -9, -4), look: from(11.5, 0, 0), fov: 44, sx: 0.2, sy: 0.36, roll: -9, focus: 12, room: 'end' },
-  aligned:   { pos: VIEWPOINT.clone(), look: from(10, 0, 0), fov: 40, sy: 0.12, lift: 0.15, roll: 0, focus: 9, sway: 0.35, room: 'end' },
+  aligned:   { pos: VIEWPOINT.clone(), look: from(10, 0, 0), fov: 40, sy: 0.12, lift: 0.15, roll: 0, focus: 9, sway: 0.15, room: 'end' },
 };
 
 const m = new THREE.Matrix4(), z = V(0, 0, 1);

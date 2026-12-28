@@ -230,11 +230,11 @@ footer a { padding: 10px 0; margin: -10px 0; }
   .moves :is(.text, .label, .intro):not(.in) > :is(p, .go, .links), .moves :not(.in) > .tools li { opacity: 0; translate: 0 22px; }
   .in > :is(p, .links, .go) { transition: opacity .5s .16s, translate .6s var(--land) .16s; }
   .in > .go { transition: opacity .5s .28s, background .2s, translate .25s var(--land), scale .2s var(--land); }
-  .in > .tools li { transition: opacity .35s calc(var(--i) * 22ms + .1s); }
+  .in > .tools li { transition: opacity .35s calc(var(--i) * 22ms + .1s), scale .3s var(--land), color .2s; }
 
   .moves :is(.text, .label, .intro):not(.in) > dl :is(dt, dd) { color: #0000; }
   .moves :is(.text, .label, .intro):not(.in) > :is(dl :is(dt, dd), details)::before, .moves :is(.text, .label, .intro):not(.in) > dl :is(dt, dd)::before { transform: scaleX(0); }
-  .in > dl :is(dt, dd) { transition: color .45s calc(var(--i) * 70ms + .2s); }
+  .in > dl :is(dt, dd) { transition: color .45s calc(var(--i) * 70ms + .2s), translate .35s var(--land); }
   :is(dt, dd, details)::before { transform-origin: 0 50%; }
   .in > dl :is(dt, dd)::before, .in > details::before { transition: transform .7s var(--land) calc(var(--i) * 70ms + .08s); }
 
@@ -273,7 +273,8 @@ footer a { padding: 10px 0; margin: -10px 0; }
   dt { padding-bottom: 0; }
   dd { padding: 2px 0 10px; }
   dd::before { display: none; }
-  .side { padding-bottom: 16.5vh; }
+  .side { padding-bottom: 14vh; }
+  .side h2 { font-size: 27px; }
   .side dl { grid-template-columns: auto 1fr; gap: 0 1.1em; }
   .side :is(dt, dd) { padding: 8px 0; }
   .side dd::before { display: block; }
@@ -286,4 +287,63 @@ footer a { padding: 10px 0; margin: -10px 0; }
   .label, .text { rotate: none; }
   h2 { transform: none; }
   .work .label { transform: none; }
+}
+
+@media (max-width: 380px) { .side { padding-bottom: 17vh; } .side :is(p, dt, dd) { font-size: 15px; line-height: 1.4; } .side :is(dt, dd) { padding: 6px 0; } }
+
+/* ---------- Scrollbar: a strip of grating. See rail.js ---------- */
+.railed { scrollbar-width: none; }
+.railed::-webkit-scrollbar { display: none; }
+.rail { position: fixed; z-index: 6; right: 0; top: 84px; bottom: 60px; width: 44px; cursor: grab; touch-action: none; user-select: none; }
+.rail:active { cursor: grabbing; }
+.rail canvas { display: block; width: 100%; height: 100%; }
+.rail-tag { position: absolute; right: 52px; top: 0; padding: 5px 11px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap;
+  opacity: 0; clip-path: inset(0 0 0 100%); transition: opacity .15s, clip-path .25s var(--land); pointer-events: none; }
+.rail.on .rail-tag { opacity: 1; clip-path: inset(0); }
+@media (hover: none), (pointer: coarse) { .rail { width: 20px; pointer-events: none; } }
+@media (max-width: 560px) { .rail { width: 18px; opacity: .85; } }
+
+/* ---------- Pointer. See cursor.js ---------- */
+.aim-dot, .aim-ring { position: fixed; z-index: 20; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.aim, .aim * { cursor: none !important; }
+.aim :is(.aim-dot, .aim-ring) { opacity: 1; }
+.aim-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #131114, 0 0 10px 2px #ff3a1e; }
+.aim-ring { width: 34px; height: 34px; will-change: transform; }
+.aim-ring::before, .aim-ring::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2.5px;
+  background: conic-gradient(from 40deg, #ff5a3c, #ffd36b, #5ff0d0, #5aa9ff, #a06bff, #ff5a8a, #ff5a3c);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: scale .2s var(--land); }
+.aim-ring::before { inset: -1px; padding: 4.5px; background: #131114b0; } /* a dark edge, so the foil shows on pale walls */
+.aim-ring.press::before, .aim-ring.press::after { scale: .88; }
+.aim-ring.grab::before, .aim-ring.grab::after { scale: .55; }
+
+/* ---------- Hover: whatever you point at answers in light ---------- */
+[data-key=plan], [data-key=iso], [data-key=inside] { --hot: #ff8a75; } /* these rooms are dark in both modes */
+@keyframes split { 0%, 100% { text-shadow: 0 0 #00c2a800, 0 0 #ff2e6300; } 35% { text-shadow: -.09em 0 #00c2a8cc, .09em 0 #ff2e63cc; } }
+.go svg, #theme, #sound { transition: scale .25s var(--land); }
+@media (hover: hover) {
+  .go:hover { box-shadow: 0 0 0 1px #ffffff30, 0 10px 34px -8px #ff3a1e90; }
+  :is(#theme, #sound):hover svg { scale: 1.15; }
+  #theme:hover svg { rotate: 45deg; }
+  #theme[aria-pressed=true]:hover svg { rotate: 135deg; }
+
+  /* Rows: the rule lights up as a spectrum and the pair steps forward */
+  :is(dt, dd, summary) { transition: color .25s, translate .35s var(--land); }
+  :is(dt:hover, dt:has(+ dd:hover), dt:hover + dd, dd:hover, details:hover)::before { height: 2px; background: linear-gradient(90deg, #ff5a3c, #ffd36b, #5ff0d0, #7a8bff, #ff5a8a); }
+  dt:is(:hover, :has(+ dd:hover)) { color: var(--hot); }
+  :is(dt:hover, dt:hover + dd, dd:hover) { translate: 5px 0; }
+  dt:has(+ dd:hover) { translate: 5px 0; }
+  dl:hover :is(dt, dd), .tools:hover li { transition-delay: 0s !important; } /* the arrival's stagger is over */
+  summary:hover { translate: 6px 0; color: var(--hot); }
+
+  /* Tools: the one you point at comes into focus, the rest step back */
+  .tools:hover li { opacity: .4; }
+  .tools li { transition: opacity .25s, scale .3s var(--land), color .2s; }
+  .tools li:hover { opacity: 1; scale: 1.12; color: var(--hot); }
+
+  .work .label:hover { box-shadow: 0 24px 60px -18px #0009; }
+  .work .label > :is(img, .flip) { transition: filter .35s; }
+  .work .label:hover > :is(img, .flip) { filter: saturate(1.2) contrast(1.05); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .in > :is(h2, h3) .w:hover > span, .bar a:hover, footer a:hover, .links a:hover, .tools li:hover, summary:hover { animation: split .5s var(--land); }
 }

@@ -1,7 +1,7 @@
 // Justin's photographs, and the objects that only make sense from one place.
 import * as THREE from 'three';
 import { optics } from './shaders.js';
-import { keys, GALLERY, ART, VIEWPOINT, VIEW_DIR, CORRIDOR_TOP } from './walk.js';
+import { keys, GALLERY, ART, CORRIDOR_TOP } from './walk.js';
 
 const loader = new THREE.TextureLoader();
 export function photo(src) {
@@ -36,29 +36,6 @@ export function portraits(left, front, right) {
   }
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W + .16, H + .16), ink); back.rotation.y = Math.PI; back.position.z = -.02; g.add(back);
   g.position.copy(GALLERY); g.userData = { frame: ink };
-  return g;
-}
-
-/* ---------- A standee by the exit. Scrolling fast shears it into strips; at rest it is whole. ---------- */
-
-export function standee(src, ratio, shared) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, ratio, 1, 1).translate(0, ratio / 2, 0), new THREE.ShaderMaterial({
-    transparent: true, uniforms: { map: { value: photo(src) }, uSpeed: shared.uSpeed, uShow: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: /* glsl */ `
-      uniform sampler2D map; uniform float uSpeed, uShow; varying vec2 vUv;
-      void main() {
-        float row = floor(vUv.y * 34.0), h = fract(sin(row * 91.7) * 43758.5) - 0.5;
-        float x = vUv.x + h * ((1.0 - uShow) * 0.8 + abs(uSpeed) * 0.5);
-        vec4 c = texture2D(map, vec2(x, vUv.y));
-        if (x < 0.0 || x > 1.0 || c.a < 0.02) discard;
-        gl_FragColor = vec4(c.rgb, c.a * smoothstep(0.0, 0.4, uShow));
-        #include <colorspace_fragment>
-      }`,
-  }));
-  const g = new THREE.Group(), m = new THREE.Matrix4();
-  g.position.copy(VIEWPOINT); g.quaternion.setFromRotationMatrix(m.lookAt(new THREE.Vector3(), VIEW_DIR, new THREE.Vector3(0, 1, 0)));
-  g.add(mesh); g.userData = { mesh, show: mesh.material.uniforms.uShow };
   return g;
 }
 
@@ -149,7 +126,7 @@ export function streaks(shared) {
 /* ---------- Zoetrope: his artwork on a drum that turns with the visitor's speed ---------- */
 
 export function zoetrope(names) {
-  const g = new THREE.Group(), drum = new THREE.Group(), R = 3.5, H = 2.35;
+  const g = new THREE.Group(), drum = new THREE.Group(), posters = [], R = 3.5, H = 2.35;
   g.position.copy(ART); g.add(drum);
   names.forEach((name, i) => {
     const holder = new THREE.Group(), map = photo(`./art/${name}.webp`);
@@ -159,10 +136,10 @@ export function zoetrope(names) {
     const wide = name === 'festival' ? 1131 / 1600 : name === 'camp' ? .75 : 1;
     front.scale.set(H * wide, H, 1); back.scale.copy(front.scale);
     holder.rotation.y = (i / names.length) * Math.PI * 2; front.position.z = R; back.position.z = R - .02;
-    holder.add(front, back); drum.add(holder);
+    holder.add(front, back); drum.add(holder); posters.push(front);
   });
   const steel = new THREE.MeshBasicMaterial({ color: '#131114' });
   for (const y of [-1, 1]) { const rail = new THREE.Mesh(new THREE.TorusGeometry(R, .025, 6, 120), steel); rail.rotation.x = Math.PI / 2; rail.position.y = y * (H / 2 + .09); drum.add(rail); }
-  g.userData = { drum, frame: steel };
+  g.userData = { drum, posters, frame: steel };
   return g;
 }
