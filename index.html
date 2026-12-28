@@ -24,10 +24,14 @@
   <header class="bar">
     <a class="mark" href="#top">Justin Aran</a>
     <nav aria-label="Main">
-      <a href="#works">Projects</a>
-      <a class="wide" href="#services">Services</a>
-      <a class="wide" href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
+      <!-- In the header on wide screens; within thumb's reach at the bottom of a phone -->
+      <div class="places">
+        <a href="#works"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Projects</a>
+        <a href="#services"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Services</a>
+        <a href="#experience"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V4h6v4M3 13h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Experience</a>
+        <a class="phone" href="#artwork"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15.5 8.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Artwork</a>
+        <a href="#contact"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Contact</a>
+      </div>
       <button id="view" type="button" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="page" d="M5 5h14M5 10h14M5 15h14M5 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cube" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
         <span>Plain view</span>
@@ -57,7 +61,7 @@
         <p><strong>Build. Lead. Innovate.</strong> Aspiring web developer, cloud enthusiast, and tech community leader building the future from Pasig City.</p>
         <a class="go" href="#works">See the projects</a>
       </div>
-      <img class="print" src="./me/face.webp" width="720" height="710" alt="Justin smiling, in glasses and a dark polo shirt" loading="lazy">
+      <img class="print" src="./me/portrait.webp" width="1000" height="1000" alt="Justin in a dark suit and tie, smiling with arms crossed" loading="lazy">
     </section>
 
     <section class="right" data-key="above" id="about">
@@ -249,7 +253,10 @@
           <a href="https://justinaran.figma.site/" target="_blank" rel="noopener">See the design portfolio</a>
           <a href="https://www.youtube.com/watch?v=R18__4iPbgo" target="_blank" rel="noopener">Watch the AWS Cloud Club PUP video</a>
         </p>
-        <img class="print" src="./art/all.webp" width="1000" height="500" alt="Eight designs by Justin: AFK 2026 logo, Kalinangang Lahi Festival poster, a Batang Juan mascot, STEM Association and ALPAS seals, The Citadel and SINAG shirts, and a National Learning Camp poster" loading="lazy">
+        <div class="print wall">
+          <div><img src="./art/afk.webp" width="720" height="720" alt="AFK 2026 logo, a many-sided die" loading="lazy"><img src="./art/festival.webp" width="509" height="720" alt="Kalinangang Lahi Festival poster" loading="lazy"><img src="./art/wika.webp" width="720" height="720" alt="Batang Juan mascot" loading="lazy"><img src="./art/stem.webp" width="720" height="720" alt="STEM Association seal, Pinagbuhatan Senior High School" loading="lazy"></div>
+          <div><img src="./art/citadel.webp" width="720" height="720" alt="The Citadel shirt" loading="lazy"><img src="./art/camp.webp" width="540" height="720" alt="National Learning Camp poster" loading="lazy"><img src="./art/alpas.webp" width="720" height="720" alt="ALPAS seal" loading="lazy"><img src="./art/sinag.webp" width="720" height="720" alt="SINAG shirt" loading="lazy"></div>
+        </div>
       </div>
     </section>
 

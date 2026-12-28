@@ -54,5 +54,15 @@ button.addEventListener('click', async () => {
   } finally { busy = false; }
 });
 
+// Marks the menu link of the part of the page that is in the middle of the screen
+const parts = [...document.querySelectorAll('main > section')], links = [...document.querySelectorAll('.places a')];
+const belongs = { photos: 'experience' };
+const watch = new IntersectionObserver((entries) => {
+  const here = entries.findLast((e) => e.isIntersecting)?.target; if (!here) return;
+  const id = parts.slice(0, parts.indexOf(here) + 1).findLast((s) => s.id)?.id;
+  for (const a of links) a.hash === `#${belongs[id] ?? id}` ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+}, { rootMargin: '-50% 0px -50% 0px' });
+parts.forEach((s) => watch.observe(s));
+
 button.hidden = false; name();
 if (!root.classList.contains('plain')) effects().then(name);

@@ -54,7 +54,7 @@ const keys = {
   threshold: { pos: hall(0, 0, -52), look: hall(0, 0, -98), up: HALL_UP, fov: 60, roll: 20, focus: 8, room: 'dark' },
   plan:      { pos: V(0, MAZE_Y + 39, 0), look: V(0, MAZE_Y, 0), up: HALL_UP, fov: 47, sx: 0.2, sy: 0.25, lift: -0.03, roll: 0, room: 'dark' },
   iso:       { pos: V(56, MAZE_Y + 46, 56), look: V(0, MAZE_Y, 0), fov: 25, sx: -0.23, sy: 0.3, lift: -0.09, roll: 0, sway: 0.35, roomy: 1.3, room: 'dark' },
-  inside:    { pos: V(-9.5, MAZE_Y + 2.1, 14.5), look: V(2, MAZE_Y + 0.6, -4), fov: 58, sx: 0.2, sy: -0.42, lift: -0.31, roll: -11, focus: 9, aim: true, room: 'dark' },
+  inside:    { pos: V(-9.5, MAZE_Y + 2.1, 14.5), look: V(2, MAZE_Y + 0.6, -4), fov: 58, sx: 0.2, sy: 0.3, lift: -0.31, roll: -11, focus: 9, aim: true, room: 'dark' },
   side1:     { pos: beside(-48, -1.6), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: 7, aim: true, room: 'end' },
   side2:     { pos: beside(0, 0.2), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: 0, aim: true, room: 'end' },
   side3:     { pos: beside(48, 1.9), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: -7, aim: true, room: 'end' },

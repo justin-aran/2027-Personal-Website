@@ -32,12 +32,3 @@ export function motion() {
     el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); });
   }
 }
-
-// Underlines the menu link of the room you are in
-export function whereabouts(sections) {
-  const links = [...document.querySelectorAll('.bar nav a')];
-  return (stop) => {
-    const id = sections.slice(0, stop + 1).findLast((s) => s.id)?.id;
-    for (const a of links) a.hash === `#${id}` ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
-  };
-}

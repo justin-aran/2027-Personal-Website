@@ -9,7 +9,7 @@ import { portraits, impossible, rings, streaks, zoetrope } from './pictures.js';
 import { sound } from './sound.js';
 import { isNight } from './theme.js';
 import { rail } from './rail.js';
-import { motion, whereabouts } from './motion.js';
+import { motion } from './motion.js';
 import { glide } from './glide.js';
 
 const { clamp, smoothstep, lerp, radToDeg, degToRad } = THREE.MathUtils;
@@ -49,7 +49,7 @@ export async function museum() {
     zoetrope: zoetrope(['afk', 'festival', 'wika', 'stem', 'citadel', 'camp', 'alpas', 'sinag']),
   };
   const man = figure(shared), stateAt = staging(at, rooms.maze.userData.route), view = optics(renderer), glass = glassware(shared);
-  const locate = whereabouts(sections), ripple = { age: 9, x: .5, y: .5, force: 1 };
+  const ripple = { age: 9, x: .5, y: .5, force: 1 };
   const drop = (x, y, force) => { if (!calm.matches) Object.assign(ripple, { age: 0, x, y, force }); };
   addEventListener('click', (e) => { if (e.detail) drop(e.clientX / innerWidth, 1 - e.clientY / H, .7); }); // the room answers every click
   const noise = sound(document.getElementById('sound'));
@@ -76,7 +76,7 @@ export async function museum() {
   function lens(fov, sx, sy, lift) {
     const spread = portrait ? clamp(.98 / camera.aspect, 1.3, 1.75) : clamp(1.45 / camera.aspect, 1, 1.4);
     camera.fov = Math.min(100, radToDeg(2 * Math.atan(Math.tan(degToRad(fov) / 2) * spread)));
-    camera.setViewOffset(W, H, portrait ? 0 : -sx * W, (portrait ? sy : lift) * H, W, H); // also updates the projection
+    camera.setViewOffset(W, H, portrait ? 0 : -sx * W, (portrait ? sy + (W <= 640 ? .045 : 0) : lift) * H, W, H); // also updates the projection
   }
 
   // Hang the name in the wall space left free by the header, the computer and the intro,
@@ -235,7 +235,7 @@ export async function museum() {
     rooms.streaks.userData.day.value = man.day.value;
 
     const nearest = Math.round(u);
-    if (nearest !== stop) { if (stop >= 0) noise.play(nearest === at.dive && nearest > stop ? 'dial' : nearest === at.aligned ? 'settle' : 'arrive', nearest); if (stop >= 0 && nearest === at.aligned) drop(.5, .68, 1.3); stop = nearest; locate(stop); }
+    if (nearest !== stop) { if (stop >= 0) noise.play(nearest === at.dive && nearest > stop ? 'dial' : nearest === at.aligned ? 'settle' : 'arrive', nearest); if (stop >= 0 && nearest === at.aligned) drop(.5, .68, 1.3); stop = nearest; }
     const deep = rooms.corridor.visible ? PANES.filter((z) => camera.position.y - CORRIDOR_TOP < z).length : null;
     if (pane !== null && deep !== null && deep !== pane && haste > .02) noise.play('glass'); pane = deep;
     if (haste > .004 || beat % 6 === 0) noise.update(haste * .55 + Math.min(1, pace / 60) * .45, eased.x * .4 + speed * .3, stops[nearest].room);

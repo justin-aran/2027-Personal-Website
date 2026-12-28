@@ -15,6 +15,8 @@
   --hot: var(--laser-deep);
   --rule: #13111438;
   color-scheme: light;
+  --room: 130vh;          /* how far you walk from one stop to the next */
+  --dock: 0px;            /* height of the phone menu */
   --gutter: max(clamp(18px, 4.5vw, 72px), env(safe-area-inset-left, 0px));
   --display: 'Anybody Variable', 'Arial Black', sans-serif;
   --land: cubic-bezier(.05, .7, .1, 1);
@@ -36,6 +38,7 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { overflow-x: clip; } /* so that body clips its own width: nothing can push the page sideways */
 body {
   margin: 0;
   background: var(--day);
@@ -77,6 +80,8 @@ h2 { transform: skewX(calc(var(--v, 0) * -11deg)); transform-origin: 0 100%; wil
 .bar a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: currentColor;
   transform: scaleX(0); transform-origin: 100% 50%; transition: transform .25s var(--leave); }
 .bar a:is(:hover, [aria-current])::after { transform: none; transform-origin: 0 50%; transition: transform .35s var(--land); }
+.places { display: contents; }
+.places svg, .places .phone { display: none; }
 .bar nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
 
 #sound, #theme, #view {
@@ -106,10 +111,12 @@ h2 { transform: skewX(calc(var(--v, 0) * -11deg)); transform-origin: 0 100%; wil
 
 /* Rooms */
 section {
-  position: relative; min-height: 130vh;
+  position: relative; min-height: var(--room);
+  scroll-margin-top: calc((100vh - var(--room)) / 2); /* a menu link lands on the stop itself, where the words are */
   display: flex; align-items: center;
   padding: 90px var(--gutter);
 }
+.hero, .contact { scroll-margin-top: 0; }
 .hero { min-height: 100svh; }
 .pass { min-height: 110vh; pointer-events: none; }
 .right { justify-content: flex-end; }
@@ -172,7 +179,7 @@ h3 { font: 760 clamp(25px, 2vw, 32px) / 1.05 var(--display); font-stretch: 112%;
 .flip:hover { --flip: 1; }
 .flip img { width: 100%; margin: 0; }
 .flip img + img { position: absolute; inset: 0; mask: repeating-linear-gradient(90deg, #000 0 calc(var(--flip) * 14px), #0000 calc(var(--flip) * 14px) 14px); }
-.print { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.print { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-weight: 600; }
 .links a { padding: 10px 0; text-underline-offset: 5px; }
 .links a:hover, footer a:hover, .faq a:hover { color: var(--hot); }
@@ -245,31 +252,36 @@ footer a { padding: 10px 0; margin: -10px 0; }
 
 /* Portrait: object above, words below */
 @media (max-aspect-ratio: 1/1) {
-  section { align-items: flex-end; justify-content: flex-start; padding-bottom: 18.5vh; }
+  :root { --room: 108svh; }
+  section { align-items: flex-end; justify-content: flex-start; padding-bottom: calc(4svh + 20px + var(--dock)); scroll-margin-top: -4svh; }
+  .pass { min-height: 64svh; }
+  .work { min-height: 100svh; padding-bottom: calc(20px + var(--dock)); scroll-margin-top: 0; }
+  /* The picture above, the words on a panel below: nothing in the scene can run behind a sentence */
+  html:not(.plain) section:not(.contact) > .text { width: 100%; padding: 20px 22px 22px; background: color-mix(in srgb, var(--panel, var(--day)) 86%, #0000); transition: background .6s; }
+  :is([data-key=corridor], [data-key=plan], [data-key=iso], [data-key=inside]) { --panel: #0e0c13; }
   .angle { display: none; }
   html:not(.plain) .label :is(img, .flip) { display: none; } /* one column: the hologram is the picture */
   .right { --swing: -20; }
   .left { --swing: 20; }
   .text, .label { max-width: 34em; }
   .label { width: 100%; padding: 20px 22px 22px; }
-  .hero { padding-bottom: 24px; }
+  .hero { padding-bottom: calc(16px + var(--dock)); }
   .intro { max-width: 26em; padding: 20px 22px 22px; background: var(--card); }
-  .contact { justify-content: center; padding-bottom: 120px; }
-  [data-key=inside] { padding-top: 26vh; }
+  .contact { justify-content: center; padding-bottom: calc(110px + var(--dock)); }
+  footer { bottom: calc(10px + var(--dock)); }
+  [data-key=inside] { align-items: flex-end; padding-top: 90px; }
   h2 { font-stretch: 105%; }
 }
+/* Short phones: first the photograph with its title, then the rest of the panel as you read on */
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) { .side { min-height: 150svh; } }
 @media (max-width: 560px) {
-  .mark { max-width: 6em; line-height: 1.15; }
   .medium { margin-bottom: 10px; }
-  .bar .wide, :is(#sound, #view) span { display: none; }
-  .bar { gap: 8px; }
+  #sound span { display: none; }
   #sound { justify-content: center; margin-right: -10px; }
-  .bar nav { align-items: center; gap: 14px; }
   dl { grid-template-columns: 1fr; }
   dt { padding-bottom: 0; }
   dd { padding: 2px 0 10px; }
   dd::before { display: none; }
-  .side { padding-bottom: 14vh; }
   .side h2 { font-size: 27px; }
   .side dl { grid-template-columns: auto 1fr; gap: 0 1.1em; }
   .side :is(dt, dd) { padding: 8px 0; }
@@ -285,12 +297,12 @@ footer a { padding: 10px 0; margin: -10px 0; }
   .work .label { transform: none; }
 }
 
-@media (max-width: 380px) { .side { padding-bottom: 17vh; } .side :is(p, dt, dd) { font-size: 15px; line-height: 1.4; } .side :is(dt, dd) { padding: 6px 0; } }
+@media (max-width: 380px) { .side :is(p, dt, dd) { font-size: 15px; line-height: 1.4; } .side :is(dt, dd) { padding: 6px 0; } }
 
 /* ---------- Scrollbar: a strip of grating. See rail.js ---------- */
 .railed:not(.plain) { scrollbar-width: none; }
 .railed:not(.plain)::-webkit-scrollbar { display: none; }
-.rail { position: fixed; z-index: 6; right: 0; top: 84px; bottom: 60px; width: 44px; touch-action: none; user-select: none; }
+.rail { position: fixed; z-index: 4; right: 0; top: 84px; bottom: calc(60px + var(--dock)); width: 44px; touch-action: none; user-select: none; }
 .rail canvas { display: block; width: 100%; height: 100%; }
 .rail-tag { position: absolute; right: 52px; top: 0; padding: 5px 11px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap;
   opacity: 0; clip-path: inset(0 0 0 100%); transition: opacity .15s, clip-path .25s var(--land); pointer-events: none; }
@@ -335,4 +347,27 @@ footer a { padding: 10px 0; margin: -10px 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .in > :is(h2, h3) .w:hover > span, .bar a:hover, footer a:hover, .links a:hover, .tools li:hover, summary:hover { animation: split .5s var(--land); }
 }
-@media (max-width: 420px) { .mark { max-width: 4em; } .bar nav { gap: 6px; } .bar nav a + a { margin-left: 6px; } #theme { margin-right: -6px; } }
+
+/* ---------- Phones: the places you can go sit under the thumb, the settings stay at the top ---------- */
+@media (max-width: 640px) {
+  :root { --dock: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .bar { padding: 6px var(--gutter); color: var(--ink); }
+  .bar nav { gap: 6px; }
+  #theme { margin-right: 0; }
+  #view { padding: 0 8px; font-size: 15px; }
+  /* words that pass under the header fade out instead of colliding with it */
+  html:not(.plain) .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; pointer-events: none; background: linear-gradient(var(--sky, var(--day)) 45%, #0000); opacity: .92; }
+  [data-room=laser] { --sky: #3a0500; }
+  [data-room=dark] { --sky: #08070a; }
+
+  .places { position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    height: var(--dock); padding: 0 max(4px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px);
+    background: var(--day); color: var(--ink); border-top: 1px solid var(--rule); transition: background .6s, color .6s; }
+  .places svg { display: block; }
+  .places a, .places .phone { display: grid; place-content: center; justify-items: center; gap: 3px; padding: 0; color: var(--soft); font-size: 12.5px; line-height: 1.2; -webkit-tap-highlight-color: #0000; transition: color .2s; }
+  .places a::after { inset: -1px 22% auto; height: 3px; background: var(--hot); }
+  .places a[aria-current] { color: var(--ink); }
+  .places a:active { color: var(--hot); }
+  .places a:focus-visible { outline-offset: -4px; }
+}
+@media (max-width: 350px) { #view span { display: none; } .places a, .places .phone { font-size: 11.5px; } }
