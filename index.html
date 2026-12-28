@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Justin Jhon Trio Aran</title>
+  <meta name="description" content="Personal portfolio of Justin Jhon Trio Aran: aspiring web developer, cloud enthusiast, and tech community leader from Pasig City, Philippines.">
+  <meta name="theme-color" content="#e9e8e4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f0260e' d='M4 5h24v17H4zM10 24h12v3H10z'/%3E%3C/svg%3E">
+  <script>
+    { let t; try { t = localStorage.getItem('theme'); } catch {}
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-room="day">
+  <a class="skip" href="#works">Skip to the projects</a>
+
+  <!-- The camera walks through this canvas. All words live in the HTML below. -->
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="mark" href="#top">Justin Aran</a>
+    <nav aria-label="Main">
+      <a href="#works">Projects</a>
+      <a class="wide" href="#services">Services</a>
+      <a class="wide" href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+      <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/><g class="sun" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></g></svg>
+      </button>
+      <button id="sound" type="button" aria-label="Sound" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Sound off</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Live read-out of where the visitor is standing. -->
+  <p class="angle" aria-hidden="true"><i></i><span id="angle"></span></p>
+
+  <!--
+    Each [data-key] section owns one camera position, by the same name, in src/walk.js.
+    Sections with class "pass" hold no words; they are the walk between two rooms.
+  -->
+  <main id="top">
+    <section class="hero" data-key="entrance">
+      <!-- The name is lettered on the museum wall from this heading. -->
+      <h1>Justin Jhon Trio Aran</h1>
+      <div class="intro">
+        <p><strong>Build. Lead. Innovate.</strong> Aspiring web developer, cloud enthusiast, and tech community leader building the future from Pasig City.</p>
+        <a class="go" href="#works">See the projects</a>
+      </div>
+    </section>
+
+    <section class="right" data-key="above" id="about">
+      <div class="text">
+        <h2>Hi, I’m Justin.</h2>
+        <p>I build structured software and organize tech communities, driven by curiosity, scholarship, and a passion for innovation.</p>
+        <p>I’m a BSIT student at PUP and a Pasig City Scholar, focused on web development, cloud computing, and student leadership. I’m also an active member and associate of AWS Cloud Club and GDG PUP.</p>
+      </div>
+    </section>
+
+    <section class="pass" data-key="dive" aria-hidden="true"></section>
+
+    <section class="left" data-key="corridor" id="works">
+      <div class="text">
+        <h2>Featured projects</h2>
+        <p>Live web platforms, academic systems and one fintech proposal. Each hangs here as a hologram: change your angle and it shows you another side.</p>
+      </div>
+    </section>
+
+    <section class="work right" data-key="work1">
+      <article class="label">
+        <div class="flip"><img src="./work/afk.webp" width="880" height="466" alt="AFK 2026 home page" loading="lazy"><img src="./work/afk-2.webp" width="880" height="466" alt="AFK 2026 photo gallery of past events" loading="lazy"></div>
+        <h3>AFK 2026: Away From Keyboard</h3>
+        <p class="medium">Official event website, PUP CCIS Student Council</p>
+        <p>Key activities, event schedules and announcements for the council’s flagship initiative, with a real-time countdown and registration for each activity.</p>
+        <p class="links">
+          <a href="https://afk-2026.netlify.app/" target="_blank" rel="noopener">Visit live website</a>
+          <a href="https://github.com/justin-aran/afk-website-2026" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="work left" data-key="work2">
+      <article class="label">
+        <div class="flip"><img src="./work/oop-proj-1.webp" width="880" height="466" alt="OOP portfolio page listing midterm outputs" loading="lazy"><img src="./work/oop-proj-2.webp" width="880" height="466" alt="OOP portfolio midterm activity with handwritten work" loading="lazy"></div>
+        <h3>OOP Website Portfolio</h3>
+        <p class="medium">Academic e-portfolio, object-oriented programming</p>
+        <p>A semester of laboratory exercises, quizzes, seatworks and practical exams, with reflections on what each one taught me.</p>
+        <p class="links">
+          <a href="https://justinaran-oop-eportfolio.netlify.app/" target="_blank" rel="noopener">Visit live website</a>
+          <a href="https://github.com/justin-aran/OOP-Portfolio" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="work right" data-key="work3">
+      <article class="label">
+        <img src="./work/db1.webp" width="880" height="466" alt="Pag-IBIG housing loan application home page" loading="lazy">
+        <h3>Pag-IBIG Housing Loan DB System</h3>
+        <p class="medium">Full-stack database, deployed on Vercel</p>
+        <p>A structured database and full-stack information system for housing loan applications, built with DBeaver, Postman and MySQL Workbench.</p>
+        <p class="links">
+          <a href="https://pagibig-frontend.vercel.app/" target="_blank" rel="noopener">Open live app</a>
+          <a href="https://github.com/justin-aran/pagibig-housing-loan_full-stack" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="work left" data-key="work4">
+      <article class="label">
+        <img src="./work/oop1.webp" width="880" height="466" alt="Student Management System directory screen" loading="lazy">
+        <h3>Student Record Management System</h3>
+        <p class="medium">Java Swing, MVC and DTO, MySQL</p>
+        <p>A desktop admin application for student directories, course data, user authentication, enrollment and grades.</p>
+        <p class="links">
+          <a href="https://github.com/justin-aran/student-management-system" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="work right" data-key="work5">
+      <article class="label">
+        <img src="./work/gcash1.webp" width="880" height="466" alt="GTindahan Mode proposal title slide" loading="lazy">
+        <h3>GTindahan Mode</h3>
+        <p class="medium">Fintech proposal with Team maGenta, ImaGnation Challenge</p>
+        <p>A simpler GCash for older sari-sari store owners: a 4-button storefront, Tanggap Bayad QR with audio prompts, and GLista micro-credit.</p>
+      </article>
+    </section>
+
+    <section class="work left" data-key="work6">
+      <article class="label">
+        <div class="flip"><img src="./work/tapos.webp" width="880" height="466" alt="Oh, Tapos? sala with a table, a parol and a videoke machine" loading="lazy"><img src="./work/tapos-2.webp" width="880" height="466" alt="Handaang Any-any, a game of mixing Filipino party things on a bilao" loading="lazy"></div>
+        <h3>Oh, Tapos?</h3>
+        <p class="medium">3D web experience in HTML, CSS and JavaScript</p>
+        <p>A bahay kubo on the internet where the New Year never ends: walk the sala, mix 287 Filipino party finds, sing videoke, and plant a resolution in the yard.</p>
+        <p class="links">
+          <a href="https://oh-tapos.vercel.app" target="_blank" rel="noopener">Visit live website</a>
+          <a href="https://github.com/justin-aran/Oh-Tapos" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="work right" data-key="work7">
+      <article class="label">
+        <div class="flip"><img src="./work/habi.webp" width="880" height="466" alt="Habi logo with the line Woven bags, woven with care" loading="lazy"><img src="./work/habi-2.webp" width="880" height="466" alt="Handwoven bag with a geometric pattern and leather handles" loading="lazy"></div>
+        <h3>HABI</h3>
+        <p class="medium">Group project, web development: Laravel, React, Three.js</p>
+        <p>An online shop prototype for bags handwoven by native Filipino weavers. Spin each bag in 3D, read its story, and check out with simulated payments.</p>
+        <p class="links">
+          <a href="https://habi.theavenir.dev/" target="_blank" rel="noopener">Visit live website</a>
+          <a href="https://github.com/fr-anz/COMP-20163-WEB-DEVELOPMENT" target="_blank" rel="noopener">View repository</a>
+        </p>
+      </article>
+    </section>
+
+    <section class="pass" data-key="threshold" aria-hidden="true"></section>
+
+    <section class="left" data-key="plan" id="services">
+      <div class="text">
+        <h2>Discover. Build. Deliver.</h2>
+        <dl>
+          <dt>Discover</dt><dd>Study the problem, research requirements, and plan the architecture.</dd>
+          <dt>Build</dt><dd>Develop with Java, MySQL, and modern dev tools in a structured workflow.</dd>
+          <dt>Deliver</dt><dd>A polished, documented project, ready for presentation or deployment.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="right" data-key="iso">
+      <div class="text">
+        <h2>What I bring to the table</h2>
+        <dl>
+          <dt>Software engineering</dt><dd>Java desktop applications with OOP, MVC architecture, and MySQL.</dd>
+          <dt>Languages &amp; databases</dt><dd>Relational schema modeling, queries, and API testing.</dd>
+          <dt>Community leadership</dt><dd>Tech events, partnerships, and student innovation at PUP.</dd>
+          <dt>Multimedia production</dt><dd>Video editing, course scriptwriting, and graphic design.</dd>
+          <dt>Admin &amp; secretariat</dt><dd>Records management, service reports, and coordination.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="left" data-key="inside" id="experience">
+      <div class="text">
+        <h2>Experience &amp; organizations</h2>
+        <dl>
+          <dt>ED3N Ventures</dt><dd>Video editing intern since September 2026. 20+ scripts written, 15+ lessons edited and 30+ course issues caught for Apex Human, an AI learning platform.</dd>
+          <dt>Inko</dt><dd>Marketing intern, September to November 2026. 25+ promotional pieces for a Japanese AI language app.</dd>
+          <dt>SK Pinagbuhatan</dt><dd>Secretariat assistant since December 2023. Records, reports and coordination with 15+ partners.</dd>
+          <dt>SIGASIG League</dt><dd>Sound and livestream operator, August 2025. 10+ match days, 300+ attendees.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- One frame, three photographs. Which one you see depends on where you stand. -->
+    <section class="right side" data-key="side1" id="photos">
+      <div class="text">
+        <h2>From the left, a PUP student</h2>
+        <dl>
+          <dt>Since 2024</dt><dd>BS Information Technology, Polytechnic University of the Philippines</dd>
+          <dt>Since 2016</dt><dd>Pasig City Scholar</dd>
+          <dt>2023–2024</dt><dd>Vice President, Supreme Secondary Learners’ Government</dd>
+          <dt>2021–2022</dt><dd>Class Salutatorian, Pinagbuhatan High School</dd>
+        </dl>
+        <img class="print" src="./me/pup.webp" width="800" height="1200" alt="Justin holding a medal beside a Polytechnic University of the Philippines bus" loading="lazy">
+      </div>
+    </section>
+
+    <section class="right side" data-key="side2">
+      <div class="text">
+        <h2>From the front, a community builder</h2>
+        <dl>
+          <dt>TEDxPUP</dt><dd>Relations co-head, 2026. Led 10+ members hosting 250+ attendees.</dd>
+          <dt>AFK 2025</dt><dd>Linkages co-head. 25+ partner organizations, 8+ sponsors.</dd>
+          <dt>SparkFest</dt><dd>Registration officer, GDG PUP 2025. 200+ participants.</dd>
+          <dt>Build with AI</dt><dd>Event marshal, GDG PUP 2025. 150+ attendees.</dd>
+        </dl>
+        <img class="print" src="./me/gdg.webp" width="800" height="1200" alt="Justin smiling in a white shirt and a Google Developer lanyard" loading="lazy">
+      </div>
+    </section>
+
+    <section class="right side" data-key="side3">
+      <div class="text">
+        <h2>From the right, a public servant</h2>
+        <p>Secretariat assistant at SK Pinagbuhatan for three years and counting.</p>
+        <dl>
+          <dt>150+</dt><dd>Weekly Service Reports, every one on time</dd>
+          <dt>200+</dt><dd>official records logged and archived</dd>
+          <dt>100+</dt><dd>youth program participants tracked</dd>
+        </dl>
+        <img class="print" src="./me/sk.webp" width="800" height="1200" alt="Justin with arms folded in a Sangguniang Kabataan polo shirt" loading="lazy">
+      </div>
+    </section>
+
+    <section class="right" data-key="art" id="artwork">
+      <div class="text">
+        <h2>Posters, logos and drawings</h2>
+        <p>I also design: event posters, organization logos, shirts and mascots. Scroll faster and the ring spins faster.</p>
+        <p class="links">
+          <a href="https://justinaran.figma.site/" target="_blank" rel="noopener">See the design portfolio</a>
+          <a href="https://www.youtube.com/watch?v=R18__4iPbgo" target="_blank" rel="noopener">Watch the AWS Cloud Club PUP video</a>
+        </p>
+        <img class="print" src="./art/all.webp" width="1000" height="500" alt="Eight designs by Justin: AFK 2026 logo, Kalinangang Lahi Festival poster, a Batang Juan mascot, STEM Association and ALPAS seals, The Citadel and SINAG shirts, and a National Learning Camp poster" loading="lazy">
+      </div>
+    </section>
+
+    <section class="right" data-key="scatter" id="tools">
+      <div class="text">
+        <h2>Tools I work with</h2>
+        <ul class="tools"><li>Java</li><li>MySQL</li><li>HTML &amp; CSS</li><li>COBOL</li><li>VS Code</li><li>GitHub</li><li>DBeaver</li><li>Postman</li><li>Figma</li><li>Canva</li><li>Notion</li><li>Overleaf</li><li>CapCut</li><li>Remotion</li><li>Google Workspace</li><li>Microsoft Office</li><li>MS Teams</li><li>Zoom</li></ul>
+      </div>
+    </section>
+
+    <section class="left" data-key="turn" id="faq">
+      <div class="label faq">
+        <h2>Quick answers</h2>
+        <details name="faq"><summary>What do you do?</summary><p>I am a student leader and aspiring IT professional focused on web development, cloud computing, and community organizing. I build academic software projects, coordinate tech events, and support student-driven innovation at PUP.</p></details>
+        <details name="faq" open><summary>Are you available for internships or projects?</summary><p>Yes! I am actively seeking internship opportunities and collaborative projects in web development, cloud computing, and IT administration. I am based in Pasig City and available for both on-site and remote work.</p></details>
+        <details name="faq"><summary>What technologies do you work with?</summary><p>My core stack includes Java (Swing, OOP, MVC), MySQL, HTML &amp; CSS, and tools like VS Code, GitHub, DBeaver, Postman, and Figma. I am also exploring cloud platforms through AWS Cloud Club PUP.</p></details>
+        <details name="faq"><summary>Where are you based?</summary><p>Pasig City, Philippines (GMT+8). I am a current BSIT student at the Polytechnic University of the Philippines and a Pasig City Scholar.</p></details>
+        <details name="faq"><summary>How can I reach you?</summary><p>Email me at <a href="mailto:justinaran56@gmail.com">justinaran56@gmail.com</a>, connect with me on <a href="https://www.linkedin.com/in/justinjhonaran" target="_blank" rel="noopener">LinkedIn</a>, or call <a href="tel:+639977720517">(0997) 772-0517</a>.</p></details>
+      </div>
+    </section>
+
+    <section class="contact" data-key="aligned" id="contact">
+      <div class="text">
+        <h2>Let’s connect</h2>
+        <p>Have a question, project idea, or opportunity? I typically respond within one business day.</p>
+        <a class="go" href="mailto:justinaran56@gmail.com">justinaran56@gmail.com</a>
+      </div>
+      <footer>
+        <a href="https://www.linkedin.com/in/justinjhonaran" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/justin-aran" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://justinaran.figma.site/" target="_blank" rel="noopener">Design portfolio</a>
+        <a href="#top">Back to top</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+// What the visitor looks through: light blooms in the dark rooms, and moving fast bends
+// the edges of the picture into a spectrum, as cheap glass does.
+import * as THREE from 'three';
+import { optics } from './shaders.js';
+
+const vertexShader = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+export function lens(renderer) {
+  const type = THREE.HalfFloatType, target = (o) => new THREE.WebGLRenderTarget(1, 1, { type, ...o });
+  const picture = target({ samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }), panes = target({ samples: 4 }), glow = [target({ depthBuffer: false }), target({ depthBuffer: false })];
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), stage = new THREE.Scene().add(quad), eye = new THREE.Camera();
+  quad.frustumCulled = false;
+  const pass = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthTest: false, depthWrite: false });
+  const run = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(stage, eye); };
+
+  const bright = pass({ tex: { value: null }, px: { value: new THREE.Vector2() } }, /* glsl */ `
+    uniform sampler2D tex; uniform vec2 px; varying vec2 vUv;
+    vec3 pick(vec2 o) { vec3 c = texture2D(tex, vUv + o * px).rgb; float m = max(c.r * 0.55, max(c.g, c.b)); return c * smoothstep(0.35, 0.95, m); }
+    void main() { gl_FragColor = vec4((pick(vec2(-1.0)) + pick(vec2(1.0)) + pick(vec2(-1.0, 1.0)) + pick(vec2(1.0, -1.0))) * 0.25, 1.0); }`);
+  const blur = pass({ tex: { value: null }, dir: { value: new THREE.Vector2() } }, /* glsl */ `
+    uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(tex, vUv).rgb * 0.227;
+      c += (texture2D(tex, vUv + dir * 1.385).rgb + texture2D(tex, vUv - dir * 1.385).rgb) * 0.316;
+      c += (texture2D(tex, vUv + dir * 3.231).rgb + texture2D(tex, vUv - dir * 3.231).rgb) * 0.0703;
+      gl_FragColor = vec4(c, 1.0);
+    }`);
+  const final = pass({ tex: { value: picture.texture }, soft: { value: glow[0].texture }, glass: { value: panes.texture }, uGlow: { value: 0 }, uBend: { value: 0 }, uAspect: { value: 1 }, uWave: { value: new THREE.Vector4() } }, /* glsl */ `
+    ${optics}
+    uniform sampler2D tex, soft, glass; uniform float uGlow, uBend, uAspect; uniform vec4 uWave; varying vec2 vUv;
+    vec3 look(vec2 uv) { vec4 g = texture2D(glass, uv); return texture2D(tex, uv).rgb * (1.0 - g.a) + g.rgb; }
+    void main() {
+      vec2 d = vUv - 0.5; float r = dot(d * vec2(min(uAspect, 1.6), 1.0), d * vec2(min(uAspect, 1.6), 1.0));
+      vec3 c = look(vUv);
+      if (abs(uBend) > 0.002) {
+        vec3 sum = vec3(0.0), weight = vec3(1e-4);
+        for (int i = 0; i < 12; i++) {
+          float t = (float(i) + 0.5) / 12.0; vec3 w = spectral(t) + 0.02;
+          sum += look(0.5 + d * (1.0 - uBend * r * (t - 0.4))) * w; weight += w;
+        }
+        c = sum / weight;
+      }
+      if (uWave.w > 0.001) { // a ring running outwards through the picture, as through water
+        vec2 q = (vUv - uWave.xy) * vec2(uAspect, 1.0); float far = length(q), k = (far - uWave.z) * 16.0;
+        vec2 push = q / max(far, 1e-3) * exp(-k * k) * uWave.w * 0.03 / vec2(uAspect, 1.0);
+        float in_ring = exp(-k * k) * min(uWave.w * 3.0, 1.0);
+        c = mix(c, vec3(look(vUv - push * 1.6).r, look(vUv - push).g, look(vUv - push * 0.5).b), in_ring);
+      }
+      c += texture2D(soft, vUv).rgb * uGlow;
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`);
+
+  return {
+    wave: final.uniforms.uWave.value, // x, y, radius, strength
+    resize(w, h, ratio) {
+      panes.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
+      picture.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
+      for (const g of glow) g.setSize(Math.max(1, Math.ceil(w / 3)), Math.max(1, Math.ceil(h / 3)));
+      bright.uniforms.px.value.set(1.2 / w, 1.2 / h);
+      final.uniforms.uAspect.value = w / h;
+    },
+    render(scene, camera, amount, bend, glass) {
+      renderer.setRenderTarget(picture); renderer.render(scene, camera);
+      glass.view.uPicture.value = picture.texture; glass.view.uDepth.value = picture.depthTexture; glass.view.uSize.value.set(picture.width, picture.height);
+      renderer.setClearColor(0, 0); renderer.setRenderTarget(panes); renderer.render(glass.scene, camera);
+      if (amount > .01) {
+        bright.uniforms.tex.value = picture.texture; run(bright, glow[0]);
+        for (const s of [1, 2.2]) {
+          blur.uniforms.tex.value = glow[0].texture; blur.uniforms.dir.value.set(s / glow[0].width, 0); run(blur, glow[1]);
+          blur.uniforms.tex.value = glow[1].texture; blur.uniforms.dir.value.set(0, s / glow[0].height); run(blur, glow[0]);
+        }
+      }
+      final.uniforms.uGlow.value = amount > .01 ? amount : 0; final.uniforms.uBend.value = bend;
+      run(final, null);
+    },
+  };
+}
