@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="plain">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,10 +8,12 @@
   <meta name="theme-color" content="#0e0c13">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f0260e' d='M4 5h24v17H4zM10 24h12v3H10z'/%3E%3C/svg%3E">
   <script>
-    { let t; try { t = localStorage.getItem('theme'); } catch {}
-      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; }
+    { let t, v; try { t = localStorage.getItem('theme'); v = localStorage.getItem('view'); } catch {}
+      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+      if (v !== 'plain') document.documentElement.classList.remove('plain'); } // without scripts the plain page shows
   </script>
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/plain.css">
 </head>
 <body data-room="day">
   <a class="skip" href="#works">Skip to the projects</a>
@@ -26,6 +28,10 @@
       <a class="wide" href="#services">Services</a>
       <a class="wide" href="#experience">Experience</a>
       <a href="#contact">Contact</a>
+      <button id="view" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="page" d="M5 5h14M5 10h14M5 15h14M5 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cube" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>Plain view</span>
+      </button>
       <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/><g class="sun" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></g></svg>
       </button>
@@ -51,6 +57,7 @@
         <p><strong>Build. Lead. Innovate.</strong> Aspiring web developer, cloud enthusiast, and tech community leader building the future from Pasig City.</p>
         <a class="go" href="#works">See the projects</a>
       </div>
+      <img class="print" src="./me/face.webp" width="720" height="710" alt="Justin smiling, in glasses and a dark polo shirt" loading="lazy">
     </section>
 
     <section class="right" data-key="above" id="about">
@@ -66,7 +73,7 @@
     <section class="left" data-key="corridor" id="works">
       <div class="text">
         <h2>Featured projects</h2>
-        <p>Live web platforms, academic systems and one fintech proposal. Each hangs here as a hologram: change your angle and it shows you another side.</p>
+        <p>Live web platforms, academic systems and one fintech proposal.<span class="fx"> Each hangs here as a hologram: change your angle and it shows you another side.</span></p>
       </div>
     </section>
 
@@ -197,7 +204,7 @@
     <!-- One frame, three photographs. Which one you see depends on where you stand. -->
     <section class="right side" data-key="side1" id="photos">
       <div class="text">
-        <h2>From the left, a PUP student</h2>
+        <h2><span class="fx">From the left, a </span><span class="cap">PUP student</span></h2>
         <dl>
           <dt>Since 2024</dt><dd>BS Information Technology, Polytechnic University of the Philippines</dd>
           <dt>Since 2016</dt><dd>Pasig City Scholar</dd>
@@ -210,7 +217,7 @@
 
     <section class="right side" data-key="side2">
       <div class="text">
-        <h2>From the front, a community builder</h2>
+        <h2><span class="fx">From the front, a </span><span class="cap">community builder</span></h2>
         <dl>
           <dt>TEDxPUP</dt><dd>Relations co-head, 2026. Led 10+ members hosting 250+ attendees.</dd>
           <dt>AFK 2025</dt><dd>Linkages co-head. 25+ partner organizations, 8+ sponsors.</dd>
@@ -223,7 +230,7 @@
 
     <section class="right side" data-key="side3">
       <div class="text">
-        <h2>From the right, a public servant</h2>
+        <h2><span class="fx">From the right, a </span><span class="cap">public servant</span></h2>
         <p>Secretariat assistant at SK Pinagbuhatan for three years and counting.</p>
         <dl>
           <dt>150+</dt><dd>Weekly Service Reports, every one on time</dd>
@@ -237,7 +244,7 @@
     <section class="right" data-key="art" id="artwork">
       <div class="text">
         <h2>Posters, logos and drawings</h2>
-        <p>I also design: event posters, organization logos, shirts and mascots. Scroll faster and the ring spins faster.</p>
+        <p>I also design: event posters, organization logos, shirts and mascots.<span class="fx"> Scroll faster and the ring spins faster.</span></p>
         <p class="links">
           <a href="https://justinaran.figma.site/" target="_blank" rel="noopener">See the design portfolio</a>
           <a href="https://www.youtube.com/watch?v=R18__4iPbgo" target="_blank" rel="noopener">Watch the AWS Cloud Club PUP video</a>
@@ -279,6 +286,6 @@
     </section>
   </main>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/site.js"></script>
 </body>
 </html>

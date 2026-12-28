@@ -7,7 +7,8 @@ const vertexShader = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = ve
 
 export function lens(renderer) {
   const type = THREE.HalfFloatType, target = (o) => new THREE.WebGLRenderTarget(1, 1, { type, ...o });
-  const picture = target({ samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }), panes = target({ samples: 4 }), glow = [target({ depthBuffer: false }), target({ depthBuffer: false })];
+  // The picture is packed into 32 bits a pixel: half the memory traffic, which is what slows a laptop's built-in graphics
+  const picture = target({ samples: 4, type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }), panes = target({ depthBuffer: false }), glow = [target({ depthBuffer: false }), target({ depthBuffer: false })];
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), stage = new THREE.Scene().add(quad), eye = new THREE.Camera();
   quad.frustumCulled = false;
   const pass = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthTest: false, depthWrite: false });
@@ -51,19 +52,27 @@ export function lens(renderer) {
       #include <colorspace_fragment>
     }`);
 
+  const box = new THREE.Vector4(), wasBox = new THREE.Vector4(), both = new THREE.Vector4(); // the part of the picture with glass in it
   return {
     wave: final.uniforms.uWave.value, // x, y, radius, strength
     resize(w, h, ratio) {
       panes.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
       picture.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
+      wasBox.set(0, 0, w * ratio, h * ratio);
       for (const g of glow) g.setSize(Math.max(1, Math.ceil(w / 3)), Math.max(1, Math.ceil(h / 3)));
       bright.uniforms.px.value.set(1.2 / w, 1.2 / h);
       final.uniforms.uAspect.value = w / h;
     },
     render(scene, camera, amount, bend, glass) {
+      picture.resolveDepthBuffer = glass.panes.visible; // only the sheets of glass need to know what stands in front of them
       renderer.setRenderTarget(picture); renderer.render(scene, camera);
       glass.view.uPicture.value = picture.texture; glass.view.uDepth.value = picture.depthTexture; glass.view.uSize.value.set(picture.width, picture.height);
-      renderer.setClearColor(0, 0); renderer.setRenderTarget(panes); renderer.render(glass.scene, camera);
+      renderer.setClearColor(0, 0);
+      glass.bounds(box, picture.width, picture.height); // redraw only where the glass is, and where it just was
+      const x = Math.min(box.x, wasBox.x), y = Math.min(box.y, wasBox.y);
+      both.set(x, y, Math.max(box.x + box.z, wasBox.x + wasBox.z) - x, Math.max(box.y + box.w, wasBox.y + wasBox.w) - y); wasBox.copy(box);
+      panes.scissor.copy(both); panes.scissorTest = true;
+      renderer.setRenderTarget(panes); renderer.render(glass.scene, camera);
       if (amount > .01) {
         bright.uniforms.tex.value = picture.texture; run(bright, glow[0]);
         for (const s of [1, 2.2]) {

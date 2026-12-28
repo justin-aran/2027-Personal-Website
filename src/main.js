@@ -7,33 +7,26 @@ import { lens as optics } from './lens.js';
 import { glass as glassware, PANES } from './glass.js';
 import { portraits, impossible, rings, streaks, zoetrope } from './pictures.js';
 import { sound } from './sound.js';
-import { theme, isNight } from './theme.js';
-import { cursor } from './cursor.js';
+import { isNight } from './theme.js';
 import { rail } from './rail.js';
 import { motion, whereabouts } from './motion.js';
+import { glide } from './glide.js';
 
 const { clamp, smoothstep, lerp, radToDeg, degToRad } = THREE.MathUtils;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.getElementById('stage');
 const sections = [...document.querySelectorAll('[data-key]')];
 const names = sections.map((s) => s.dataset.key);
-const swinging = [...document.querySelectorAll('.work, .right, .left')];
+const swinging = [...document.querySelectorAll('.work, .right, .left')].map((el) => ({ el, panel: el.querySelector('.text, .label'), leaning: el.querySelectorAll('h2, .tools') }));
 const stops = names.map((n) => keys[n]);
 const at = Object.fromEntries(names.map((n, i) => [n, i]));
 
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-} catch {
-  document.documentElement.classList.add('flat'); // readable page without the museum
-}
-motion();
-theme(document.getElementById('theme'));
-rail(sections);
-cursor();
-if (renderer) start();
+// site.js loads this file only when the visitor wants the effects. Throws if the machine cannot draw them.
+export async function museum() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  motion();
+  rail(sections);
 
-async function start() {
   // The wall and the last word are drawn with the display face, so wait for it (but not forever)
   await Promise.race([
     document.fonts.load('ultra-expanded 800 100px "Anybody Variable"', 'Justin Hello'),
@@ -62,7 +55,7 @@ async function start() {
   const noise = sound(document.getElementById('sound'));
   scene.add(...Object.values(rooms), man.root);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
   const ground = { day: '#e9e8e4', laser: '#5c0500', dark: '#08070a', end: '#e9e8e4' };
   for (const k in ground) ground[k] = new THREE.Color(ground[k]);
@@ -108,7 +101,9 @@ async function start() {
     name.scale.setScalar(size);
     name.position.set(portrait ? (left + right - size) / 2 : left, bottom + size * tall, WALL);
   }
+  let open = false;
   function measure() {
+    if (!open) return; // the plain page is showing
     W = innerWidth; H = canvas.clientHeight; portrait = W < H; shape = portrait ? 'tall' : W / H < 1.55 ? 'narrow' : 'wide';
     renderer.setPixelRatio(Math.min(devicePixelRatio, portrait ? 2 : 1.75) * quality);
     renderer.setSize(W, H, false);
@@ -116,7 +111,7 @@ async function start() {
     camera.aspect = W / H;
     const max = document.documentElement.scrollHeight - innerHeight;
     centres = sections.map((s) => clamp(s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, 0, max));
-    middles = swinging.map((s) => s.offsetTop + s.offsetHeight / 2);
+    middles = swinging.map(({ el }) => el.offsetTop + el.offsetHeight / 2);
     centres[0] = 0; centres[centres.length - 1] = max;
     hangName(rooms.atrium.userData.lettering);
     const fit = Math.min(.6 + .6 * W / H, 1.02); // the word spans the screen at any shape
@@ -142,19 +137,22 @@ async function start() {
   const dir = new THREE.Vector3(), subject = new THREE.Vector3(), facing = new THREE.Matrix4();
   const body = document.body;
   let u = null, before = performance.now(), said = '', speed = 0, rush = 0, stop = -1, pane = null, slow = 0;
+  let beat = 0;
   const velocity = new THREE.Vector3(), wasAt = new THREE.Vector3();
   const trail = Array(man.ghosts).fill(null); // where he was a moment ago
 
+  const roll = glide(() => open && !calm.matches);
   function frame(now) {
     const gap = (now - before) / 1000, dt = Math.min(.05, gap); before = now;
+    roll(dt);
     const still = calm.matches;
     const goal = still ? Math.round(where()) : where(); // reduced motion: cut from stop to stop
     if (u === null || still) { u = goal; rush = 0; } else { // the visitor has weight: pushes off, coasts, settles
       const time = Math.min(.5, gap), steps = Math.ceil(time / .012); // in small steps, so a slow machine still keeps up with the words
-      for (let n = 0; n < steps; n++) { rush += ((goal - u) * 42 - rush * 11) * time / steps; u += rush * time / steps; }
+      for (let n = 0; n < steps; n++) { rush += ((goal - u) * 80 - rush * 16) * time / steps; u += rush * time / steps; }
       if (u < 0 || u > stops.length - 1) { u = clamp(u, 0, stops.length - 1); rush = 0; }
     }
-    speed = clamp(rush / 5.5, -1.2, 1.2);
+    speed += (clamp(rush / 5.5, -1.2, 1.2) - speed) * (1 - Math.exp(-dt * 14)); // eased, so a jerky wheel cannot shake the picture
     const haste = Math.min(1, Math.abs(speed));
     shared.uSpeed.value = speed;
     if (!still) shared.uTime.value += dt * (1 + haste * 4); // everything on display hurries with you
@@ -240,15 +238,15 @@ async function start() {
     if (nearest !== stop) { if (stop >= 0) noise.play(nearest === at.dive && nearest > stop ? 'dial' : nearest === at.aligned ? 'settle' : 'arrive', nearest); if (stop >= 0 && nearest === at.aligned) drop(.5, .68, 1.3); stop = nearest; locate(stop); }
     const deep = rooms.corridor.visible ? PANES.filter((z) => camera.position.y - CORRIDOR_TOP < z).length : null;
     if (pane !== null && deep !== null && deep !== pane && haste > .02) noise.play('glass'); pane = deep;
-    noise.update(haste * .55 + Math.min(1, pace / 60) * .45, eased.x * .4 + speed * .3, stops[nearest].room);
+    if (haste > .004 || beat % 6 === 0) noise.update(haste * .55 + Math.min(1, pace / 60) * .45, eased.x * .4 + speed * .3, stops[nearest].room);
 
     if (body.dataset.stop !== names[nearest]) { body.dataset.room = stops[nearest].room; body.dataset.stop = names[nearest]; }
     // Positions are measured once, not every frame: asking the page for them here would restyle it for each section
     const v = speed.toFixed(3), y = scrollY + innerHeight / 2;
-    swinging.forEach((s, n) => {
+    swinging.forEach(({ panel, leaning }, n) => {
       const near = clamp((middles[n] - y) / innerHeight, -1, 1).toFixed(3), seen = `${near} ${Math.abs(near) < 1 ? v : 0}`;
       if (seen === was[n]) return; was[n] = seen;
-      s.style.setProperty('--near', near); s.style.setProperty('--v', seen.split(' ')[1]);
+      panel.style.setProperty('--near', near); for (const h of leaning) h.style.setProperty('--v', seen.split(' ')[1]);
     });
     camera.getWorldDirection(dir);
     const inHall = u > at.dive + .5 && u < at.threshold; // the corridor has its own idea of up
@@ -260,11 +258,13 @@ async function start() {
     ripple.age += dt;
     const w = Math.min(1, ripple.age / 1.1);
     view.wave.set(ripple.x, ripple.y, (1 - (1 - w) ** 3) * 1.3, (1 - w) ** 1.5 * ripple.force);
+    if (beat & 1 || still) renderer.shadowMap.needsUpdate = true; // shadows move slowly enough to redraw every other frame
+    beat++;
     view.render(scene, camera, (1 - daylit) * .75 + daylit * dusk * .3, speed * .85, glass);
 
-    // Struggling machines get a softer picture rather than a slower one
-    if (gap < .25) slow = gap > .026 ? slow + 1 : Math.max(0, slow - 2); // longer gaps mean a hidden window, not a slow machine
-    if (slow > 80 && quality > .5 && !document.hidden) { quality *= .8; slow = 0; measure(); }
+    // Struggling machines get a softer picture rather than a slower one; it changes only at rest, where nobody feels it
+    if (gap < .25) slow = gap > .019 ? slow + 1 : Math.max(0, slow - 1); // longer gaps mean a hidden window, not a slow machine
+    if (slow > 60 && haste < .02 && quality > .5 && !document.hidden) { quality *= .85; slow = 0; measure(); }
   }
 
   new ResizeObserver(measure).observe(document.body);
@@ -274,11 +274,26 @@ async function start() {
     const shown = [];
     for (const s of [scene, glass.scene]) s.traverse((o) => { shown.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     view.render(scene, camera, 1, 1, glass);
+    renderer.shadowMap.needsUpdate = true;
     for (const [o, visible, culled] of shown) { o.visible = visible; o.frustumCulled = culled; }
   }
-  measure();
+  // Choose the sharpness once, before anything is shown, by timing this machine on a real picture
+  function calibrate() {
+    const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    const time = (n) => { const from = performance.now(); while (n--) view.render(scene, camera, .5, 0, glass); sync(); return performance.now() - from; };
+    time(2); // the first ones are always slow
+    const each = Math.min((time(4) - time(1)) / 3, (time(4) - time(1)) / 3); // the difference leaves out the wait for the answer
+    if (each > 8) { quality = clamp(Math.sqrt(8 / each), .8, 1); measure(); }
+  }
+  open = true; measure();
   rehearse();
+  calibrate();
   if (scrollY < 40 && !calm.matches) shared.uBoot.value = 0; // the opening only plays when you start at the door
-  addEventListener('load', () => setTimeout(rehearse, 200)); // again once the photographs are here
+  setTimeout(() => { if (open) rehearse(); }, 1500); // again once the photographs are here
   renderer.setAnimationLoop(frame);
+
+  return {
+    open() { open = true; u = null; was.length = 0; before = performance.now(); measure(); renderer.setAnimationLoop(frame); },
+    close() { open = false; renderer.setAnimationLoop(null); noise.hush(); },
+  };
 }

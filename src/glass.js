@@ -65,7 +65,8 @@ export function glass(shared) {
         vec3 R = reflect(I, N);
         c = c * (1.0 - rim * 0.55) + spectral(fract(R.x * 0.5 + R.y * 0.4 + 0.3)) * rim * 0.55;
         c += smoothstep(0.93, 0.97, dot(N, normalize(vec3(-0.45, 0.62, 0.64)))) * 0.75 + smoothstep(0.96, 0.99, dot(N, normalize(vec3(0.5, -0.55, 0.66)))) * 0.2;
-        gl_FragColor = vec4(c, 1.0);
+        float edge = dot(-I, N), a = smoothstep(0.0, max(fwidth(edge) * 1.5, 0.02), edge); // a soft outline, so it needs no multisampling
+        gl_FragColor = vec4(c * a, a);
       }`,
   }));
   drop.frustumCulled = false; drop.renderOrder = 1; drop.material.depthTest = false;
@@ -102,12 +103,30 @@ export function glass(shared) {
   for (const z of PANES) { const p = new THREE.Mesh(sheet, fluted); p.position.z = z; panes.add(p); }
   scene.add(panes);
 
+  const sheets = [...panes.children], corner = new THREE.Vector3();
   const spot = new THREE.Vector3(), home = new THREE.Vector3(), speed = new THREE.Vector3();
   let settled = false;
   return {
     scene, view, panes, drop,
+    // Where the glass is on the screen, in pixels: x, y, width, height
+    bounds(box, w, h) {
+      if (panes.visible) return box.set(0, 0, w, h);
+      const r = radius.value * 3.6 + .01, /* its tail at full speed included */ P = view.uProj.value; let x0 = 1, y0 = 1, x1 = -1, y1 = -1;
+      for (let i = 0; i < 4; i++) {
+        corner.set(centre.value.x + (i & 1 ? r : -r), centre.value.y + (i & 2 ? r : -r), centre.value.z).applyMatrix4(P);
+        x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y);
+      }
+      const px = (v, n) => Math.min(n, Math.max(0, Math.round((v * .5 + .5) * n)));
+      return box.set(px(x0, w), px(y0, h), px(x1, w) - px(x0, w), px(y1, h) - px(y0, h));
+    },
     // names a and b are the stops either side of the visitor, t how far between them
     update(dt, a, b, t, camera, portrait, drift, still) {
+      // Each sheet fills the corridor, so only the nearest one ahead and the nearest behind can be seen
+      if (panes.visible) {
+        const here = camera.position.y - CORRIDOR_TOP;
+        const ahead = PANES.findIndex((z) => z < here), behind = (ahead < 0 ? PANES.length : ahead) - 1;
+        sheets.forEach((s, i) => { s.visible = i === ahead || i === behind; });
+      }
       const place = (stop) => (portrait ? (TALL_AT[stop] ?? TALL) : PLACES[stop] ?? PLACES.entrance), from = place(a), to = place(b);
       home.set(lerp(from[0], to[0], t), lerp(from[1], to[1], t), 0);
       if (!settled || still) { spot.copy(home); speed.set(0, 0, 0); settled = true; }

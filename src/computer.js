@@ -52,7 +52,8 @@ function screen(words, boot) { // types the words, then shows the face
       x.fillRect(384 - 384 * wide, 288 - h / 2, 768 * wide, h);
       last = -1; map.needsUpdate = true; return;
     }
-    const tick = Math.floor(time * 9) % 170; if (tick === last) return; last = tick;
+    const tick = Math.floor(time * 9) % 170; const same = tick > 113 ? 200 : tick > 84 && tick < 105 ? 201 + (tick % 8 < 5) : tick; // nothing new to draw or send to the graphics chip
+    if (same === last) return; last = same;
     x.fillStyle = '#150302'; x.fillRect(0, 0, 768, 576);
     if (tick > 104 && face.complete && face.naturalWidth) { // scanned in from the top, row by row
       const h = 560, w = h * face.naturalWidth / face.naturalHeight, seen = Math.min(1, (tick - 104) / 9);

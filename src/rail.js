@@ -16,6 +16,7 @@ export function rail(sections) {
   let W, H, marks = [], max = 1, at = 0, lag = 0, hot = 0, over = false, drag = false, mouse = null, awake = false, before = 0;
 
   function measure() {
+    if (root.classList.contains('plain')) return;
     W = el.clientWidth; H = el.clientHeight; const d = Math.min(devicePixelRatio, 2);
     c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
     max = Math.max(1, root.scrollHeight - innerHeight);
@@ -43,8 +44,9 @@ export function rail(sections) {
     }
     if (hot > .02 && mouse !== null) { x.fillStyle = `rgba(${ink},${(hot * .8).toFixed(2)})`; x.fillRect(W - 40, clamp(mouse, 1, H - 1) - .5, 36, 1); }
     // The reading laser: white-hot where the room is dark, red where it is light
-    const L = (32 + hot * 6) * size; x.shadowColor = '#ff3a1e'; x.shadowBlur = 12;
-    x.fillStyle = dark ? '#fff' : '#f0260e'; x.fillRect(W - edge - L, y - 1.5, L, 3); x.shadowBlur = 0;
+    const L = (32 + hot * 6) * size;
+    for (const [grow, alpha] of [[6, .1], [3.5, .16], [1.5, .3]]) { x.fillStyle = `rgba(255,58,30,${alpha})`; x.fillRect(W - edge - L - grow, y - 1.5 - grow, L + grow, 3 + grow * 2); } // its glow
+    x.fillStyle = dark ? '#fff' : '#f0260e'; x.fillRect(W - edge - L, y - 1.5, L, 3);
     awake = Math.abs(at - lag) > .0004 || Math.abs(want - hot) > .01;
     if (awake) requestAnimationFrame(draw);
   }

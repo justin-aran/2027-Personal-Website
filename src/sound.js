@@ -78,6 +78,7 @@ export function sound(button) {
 
   return {
     play,
+    hush() { if (on) set(false); },
     // speed 0..1, turn -1..1, name of the room
     update(speed, turn, name) {
       if (!ready()) return;

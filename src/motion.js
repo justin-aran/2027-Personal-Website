@@ -5,10 +5,10 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export function motion() {
   // Headings rise word by word; lists arrive row by row
   for (const h of document.querySelectorAll('h2, h3')) {
-    const words = h.textContent.trim().split(/\s+/);
-    h.replaceChildren(...words.flatMap((word, i) => {
+    const words = [...h.childNodes].flatMap((n) => n.textContent.trim().split(/\s+/).filter(Boolean).map((word, i) => [word, n.className === 'fx' ? 'fx' : n.className === 'cap' && !i ? 'cap' : '']));
+    h.replaceChildren(...words.flatMap(([word, kind], i) => {
       const mask = document.createElement('span'), ink = document.createElement('span');
-      mask.className = 'w'; ink.textContent = word; ink.style.setProperty('--i', Math.min(i, 6));
+      mask.className = `w ${kind}`.trim(); ink.textContent = word; ink.style.setProperty('--i', Math.min(i, 6));
       mask.append(ink); return i ? [' ', mask] : [mask];
     }));
   }
