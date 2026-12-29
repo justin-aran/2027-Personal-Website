@@ -54,7 +54,8 @@ const keys = {
   threshold: { pos: hall(0, 0, -52), look: hall(0, 0, -98), up: HALL_UP, fov: 60, roll: 20, focus: 8, room: 'dark' },
   plan:      { pos: V(0, MAZE_Y + 39, 0), look: V(0, MAZE_Y, 0), up: HALL_UP, fov: 47, sx: 0.2, sy: 0.25, lift: -0.03, roll: 0, room: 'dark' },
   iso:       { pos: V(56, MAZE_Y + 46, 56), look: V(0, MAZE_Y, 0), fov: 25, sx: -0.23, sy: 0.3, lift: -0.09, roll: 0, sway: 0.35, roomy: 1.3, room: 'dark' },
-  inside:    { pos: V(-9.5, MAZE_Y + 2.1, 14.5), look: V(2, MAZE_Y + 0.6, -4), fov: 58, sx: 0.2, sy: 0.3, lift: -0.31, roll: -11, focus: 9, aim: true, room: 'dark' },
+  // drift: this stop is long (the timeline), so while the page scrolls through it the visitor rises slowly to here
+  inside:    { pos: V(-9.5, MAZE_Y + 2.1, 14.5), look: V(2, MAZE_Y + 0.6, -4), drift: { pos: V(-15, MAZE_Y + 19, 23), look: V(1.5, MAZE_Y - 1, 0), roll: 5 }, fov: 58, sx: 0.24, sy: 0.3, lift: -0.31, roll: -11, focus: 9, aim: true, room: 'dark' },
   side1:     { pos: beside(-48, -1.6), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: 7, aim: true, room: 'end' },
   side2:     { pos: beside(0, 0.2), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: 0, aim: true, room: 'end' },
   side3:     { pos: beside(48, 1.9), look: GALLERY, fov: 31, sx: -0.2, sy: 0.2, roll: -7, aim: true, room: 'end' },
@@ -69,6 +70,11 @@ for (const k of Object.values(keys)) {
   m.lookAt(k.pos, k.look, k.up ?? UP);
   k.quat = new THREE.Quaternion().setFromRotationMatrix(m)
     .multiply(new THREE.Quaternion().setFromAxisAngle(z, THREE.MathUtils.degToRad(k.roll)));
+  if (k.drift) {
+    m.lookAt(k.drift.pos, k.drift.look, UP);
+    k.drift.quat = new THREE.Quaternion().setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(z, THREE.MathUtils.degToRad(k.drift.roll)));
+    k.drift.from = { pos: k.pos.clone(), look: k.look.clone(), quat: k.quat.clone(), roll: k.roll };
+  }
   k.focus ??= k.pos.distanceTo(k.look);
   k.sx ??= 0; k.sy ??= 0; k.lift ??= 0; k.sway ??= 1; k.roomy ??= 1; // roomy: how much wider to look when the window is not wide
 }

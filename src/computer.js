@@ -126,7 +126,7 @@ export function computer(shared, sun) {
   ]), foilMaterial);
   body.castShadow = true; body.frustumCulled = false; body.customDepthMaterial = shadow;
 
-  const { map, draw } = screen(['Build.', 'Lead.', 'Innovate.'], shared.uBoot);
+  const { map, draw } = screen(['Build it.', 'Write it.', 'Run it.'], shared.uBoot);
   const glass = new THREE.PlaneGeometry(2.96, 2.22, 24, 18), gp = glass.attributes.position;
   for (let i = 0; i < gp.count; i++) gp.setZ(i, .14 * (1 - (gp.getX(i) / 1.48) ** 2) * (1 - (gp.getY(i) / 1.11) ** 2));
   glass.computeVertexNormals();

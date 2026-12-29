@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { keys, CORRIDOR_TOP } from './walk.js';
+import { keys } from './walk.js';
 import { atrium, corridor, maze, shards, measureLines } from './rooms.js';
 import { figure } from './figure.js';
 import { performance as staging, EYE } from './performance.js';
 import { lens as optics } from './lens.js';
-import { glass as glassware, PANES } from './glass.js';
+import { glass as glassware } from './glass.js';
 import { portraits, impossible, rings, streaks, zoetrope, hang } from './pictures.js';
 import { body as sculpture } from './man.js';
 import { sound } from './sound.js';
@@ -12,6 +12,7 @@ import { isNight } from './theme.js';
 import { rail } from './rail.js';
 import { motion } from './motion.js';
 import { glide } from './glide.js';
+import { timeline } from './timeline.js';
 
 const { clamp, smoothstep, lerp, radToDeg, degToRad } = THREE.MathUtils;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,7 +28,7 @@ export async function museum() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking whether they are right makes the page wait for them
   motion();
-  rail(sections);
+  rail([...document.querySelectorAll('[data-key], [data-stay]')]); const years = timeline();
 
   // The wall and the last word are drawn with the display face, so wait for it (but not forever)
   const [skin] = await Promise.all([sculpture(), Promise.race([
@@ -72,7 +73,7 @@ export async function museum() {
   const bg = scene.background = ground.day.clone();
   rooms.maze.userData.ground.value = rooms.corridor.userData.ground.value = bg; // both dissolve into the room colour
 
-  let W, H, portrait, shape, centres, middles, quality = 1;
+  let W, H, portrait, shape, centres, leaves, middles, quality = 1;
   // Phones: how sharp the picture is while the page moves, and the highest of LEVELS (below) it may have at rest. The words are always sharp
   const PACE = [[1.5, 2], [1.25, 2], [1.25, 1], [1, 0]]; let rung = 0, scrolled = -1e4;
   addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
@@ -119,6 +120,13 @@ export async function museum() {
     camera.aspect = W / H;
     const max = document.documentElement.scrollHeight - innerHeight;
     centres = sections.map((s) => clamp(s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, 0, max));
+    // A stop with much to read is not a point but a stretch: the visitor stays there until its last section has gone by
+    leaves = centres.map((c, i) => {
+      let end = sections[i]; while (end.nextElementSibling?.matches('[data-stay]')) end = end.nextElementSibling;
+      if (!keys[names[i]].drift) return c;
+      centres[i] = sections[i].offsetTop; return Math.max(centres[i], end.offsetTop + end.offsetHeight - innerHeight);
+    });
+    years.measure();
     middles = swinging.map(({ el }) => el.offsetTop + el.offsetHeight / 2);
     centres[0] = 0; centres[centres.length - 1] = max;
     hangName(rooms.atrium.userData.lettering);
@@ -131,7 +139,7 @@ export async function museum() {
     const y = scrollY;
     let i = 0;
     while (i < centres.length - 2 && y > centres[i + 1]) i++;
-    return i + clamp((y - centres[i]) / Math.max(1, centres[i + 1] - centres[i]), 0, 1);
+    return i + clamp((y - leaves[i]) / Math.max(1, centres[i + 1] - leaves[i]), 0, 1);
   }
 
   const ray = new THREE.Raycaster(); let onWall = false; // is the mouse over the scene, not over words?
@@ -144,17 +152,24 @@ export async function museum() {
   const readout = document.getElementById('angle'), level = document.querySelector('.angle i'), was = []; let tilted = '';
   const dir = new THREE.Vector3(), subject = new THREE.Vector3(), facing = new THREE.Matrix4();
   const body = document.body;
-  let u = null, before = performance.now(), said = '', speed = 0, rush = 0, stop = -1, pane = null, slow = 0;
+  let u = null, before = performance.now(), said = '', speed = 0, rush = 0, stop = -1, slow = 0;
   let beat = 0;
   const velocity = new THREE.Vector3(), wasAt = new THREE.Vector3();
   const trail = Array(man.ghosts).fill(null); // where he was a moment ago
 
+  const long = keys.inside, stay = at.inside; let hold = 0;
+  function drift(dt, now) { // how far through the timeline: 0 .. 1
+    const goal = clamp((scrollY - centres[stay]) / Math.max(1, leaves[stay] - centres[stay]), 0, 1), { from, pos, look, quat } = long.drift;
+    hold = now ? goal : hold + (goal - hold) * (1 - Math.exp(-dt * 5));
+    const t = smoothstep(hold, 0, 1); long.pos.lerpVectors(from.pos, pos, t); long.look.lerpVectors(from.look, look, t); long.quat.slerpQuaternions(from.quat, quat, t); long.roll = lerp(from.roll, long.drift.roll, t);
+  }
   const roll = glide(() => open && !calm.matches);
   function frame(now) {
     const gap = (now - before) / 1000, dt = Math.min(.05, gap); before = now;
     roll(dt);
     const still = calm.matches;
     const goal = still ? Math.round(where()) : where(); // reduced motion: cut from stop to stop
+    drift(dt, u === null || still); years.step();
     if (u === null || still) { u = goal; rush = 0; } else { // the visitor has weight: pushes off, coasts, settles
       const time = Math.min(.5, gap), steps = Math.ceil(time / .012); // in small steps, so a slow machine still keeps up with the words
       for (let n = 0; n < steps; n++) { rush += ((goal - u) * 80 - rush * 16) * time / steps; u += rush * time / steps; }
@@ -202,7 +217,8 @@ export async function museum() {
     rooms.maze.visible = u > at.work7 + .3 && u < at.side1 - .1;
     rooms.shards.visible = u > at.art + .4;
     rooms.maze.userData.fade.value = 1 - smoothstep(u, at.inside + .2, at.side1 - .2);
-    rooms.maze.userData.drawn.value = still ? 1 : smoothstep(u, at.plan - .5, at.iso + .1);
+    // the laser finds the way out, is reeled back in as you step inside, and then walks it once more as the years go by
+    rooms.maze.userData.drawn.value = still ? 1 : u < at.iso + .4 ? smoothstep(u, at.plan - .5, at.iso + .1) : Math.max(1 - smoothstep(u, at.iso + .4, at.inside - .1), hold);
     rooms.shards.userData.show.value = smoothstep(u, at.art + .4, at.scatter);
     rooms.portraits.visible = u > at.inside + .35 && u < at.art - .3;
     rooms.zoetrope.visible = u > at.side3 + .3 && u < at.scatter - .1;
@@ -214,7 +230,6 @@ export async function museum() {
     }
     const joined = 1 - smoothstep(Math.abs(u - at.iso), .35, .8); rooms.impossible.visible = joined > .01; rooms.impossible.userData.fade(joined);
     rooms.rings.userData.fade.value = (1 - smoothstep(Math.abs(u - at.threshold), .1, .5)) * .42; rooms.rings.visible = rooms.rings.userData.fade.value > .01;
-    glass.panes.visible = rooms.corridor.visible;
     rooms.atrium.userData.turn(u);
     const drawnNow = rooms.maze.userData.drawn.value, near = 1 - smoothstep(Math.abs(u - at.threshold), .12, .42);
     rooms.lines.visible = near > .01; rooms.lines.userData.material.opacity = near; rooms.lines.scale.setScalar(lerp(1.25, 1, near));
@@ -245,8 +260,6 @@ export async function museum() {
 
     const nearest = Math.round(u);
     if (nearest !== stop) { if (stop >= 0) noise.play(nearest === at.dive && nearest > stop ? 'dial' : nearest === at.aligned ? 'settle' : 'arrive', nearest); if (stop >= 0 && nearest === at.aligned) drop(.5, .68, 1.3); stop = nearest; }
-    const deep = rooms.corridor.visible ? PANES.filter((z) => camera.position.y - CORRIDOR_TOP < z).length : null;
-    if (pane !== null && deep !== null && deep !== pane && haste > .02) noise.play('glass'); pane = deep;
     if (haste > .004 || beat % 6 === 0) noise.update(haste * .55 + Math.min(1, pace / 60) * .45, eased.x * .4 + speed * .3, stops[nearest].room);
 
     if (body.dataset.stop !== names[nearest]) { body.dataset.room = stops[nearest].room; body.dataset.stop = names[nearest]; }

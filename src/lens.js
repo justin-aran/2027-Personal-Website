@@ -9,7 +9,7 @@ export function lens(renderer, phone) {
   const type = THREE.HalfFloatType, target = (o) => new THREE.WebGLRenderTarget(1, 1, { type, ...o });
   // The picture is packed into 32 bits a pixel: half the memory traffic, which is what slows a laptop's built-in graphics
   const samples = phone && devicePixelRatio > 2.4 ? 2 : 4; // pixels this small need less smoothing. The same for both sets: another number would mean building every program again
-  const canvasses = () => ({ box: new THREE.Vector4(), picture: target({ samples, type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }), panes: target({ depthBuffer: false }) });
+  const canvasses = () => ({ box: new THREE.Vector4(), picture: target({ samples, type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat, resolveDepthBuffer: false }), panes: target({ depthBuffer: false }) });
   // Phones keep a second, smaller set for drawing on while the page moves. Both stay ready, so swapping costs nothing
   const sharp = canvasses(), quick = phone ? canvasses() : sharp, { picture, panes } = sharp;
   const glow = [target({ depthBuffer: false }), target({ depthBuffer: false })];
@@ -95,9 +95,8 @@ export function lens(renderer, phone) {
     render(scene, camera, amount, bend, glass, moving = false) {
       const { picture, panes, box: wasBox } = moving ? quick : sharp;
       final.uniforms.tex.value = picture.texture; final.uniforms.glass.value = panes.texture; final.uniforms.uPx.value.set(1 / picture.width, 1 / picture.height);
-      picture.resolveDepthBuffer = glass.panes.visible; // only the sheets of glass need to know what stands in front of them
       renderer.setRenderTarget(picture); renderer.render(scene, camera);
-      glass.view.uPicture.value = picture.texture; glass.view.uDepth.value = picture.depthTexture; glass.view.uSize.value.set(picture.width, picture.height);
+      glass.view.uPicture.value = picture.texture;
       renderer.setClearColor(0, 0);
       glass.bounds(box, picture.width, picture.height); // redraw only where the glass is, and where it just was
       const x = Math.min(box.x, wasBox.x), y = Math.min(box.y, wasBox.y);

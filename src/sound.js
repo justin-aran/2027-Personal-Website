@@ -43,7 +43,6 @@ export function sound(button) {
 
   const cues = {
     arrive: (stop) => bell(hz(12 + NOTES[stop % 5] + 12 * (Math.floor(stop / 5) % 2)), .05),
-    glass: () => [2093, 2637, 3520, 4186].forEach((f, i) => bell(f * (1 + Math.random() * .03), .035, i * .035)), // breaking through a sheet
     dial() { // a modem handshake, for going in through the network port
       [941, 697, 852, 770, 1336].forEach((f, i) => { tone(f, { type: 'square', gain: .018, decay: .09, time: i * .07 }); tone(f * 1.6, { gain: .03, decay: .09, time: i * .07 }); });
       tone(2100, { type: 'sawtooth', gain: .02, time: .4, decay: .5, to: 1200 }); tone(300, { gain: .1, time: .35, decay: 1.4, to: 45 });

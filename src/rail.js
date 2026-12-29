@@ -30,7 +30,7 @@ export function rail(sections) {
     at = clamp(scrollY / max, 0, 1);
     const k = calm.matches ? 1 : 1 - Math.exp(-dt * 9); lag += (at - lag) * k;
     const want = over || drag ? 1 : 0; hot += (want - hot) * (calm.matches ? 1 : 1 - Math.exp(-dt * 12));
-    const room = sections[near(at)], dark = isNight() || room.matches('.work, .pass, [data-key=corridor], [data-key=plan], [data-key=iso], [data-key=inside]');
+    const dark = isNight() || /laser|dark/.test(document.body.dataset.room);
     const ink = dark ? '255,255,255' : '19,17,20', y = at * (H - 6) + 3, tail = lag * (H - 6) + 3, rush = clamp((at - lag) * 14, -1, 1);
     x.clearRect(0, 0, W, H);
     const size = W < 30 ? .36 : 1; // phones: thin enough to stay beside the words

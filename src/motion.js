@@ -18,7 +18,7 @@ export function motion() {
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
   }, { rootMargin: '0px 0px -14% 0px' });
-  document.querySelectorAll('.text, .label, .intro').forEach((el) => seen.observe(el));
+  document.querySelectorAll('.text, .label, .intro, .entry, .post, .time-head').forEach((el) => seen.observe(el));
   document.documentElement.classList.add('moves'); // only now may anything start out hidden
 
   // Cards tip towards the pointer and catch the light like foil; buttons lean after it

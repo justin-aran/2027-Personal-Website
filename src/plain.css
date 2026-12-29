@@ -71,6 +71,7 @@
     & div { display: flex; gap: 12px; } & img { display: block; flex: 1 1 0; min-width: 0; width: 0; height: auto; }
     & [src*=festival] { flex-grow: .707; } & [src*=camp] { flex-grow: .75; } }
 
+  & .tools + .also { margin-top: 26px; }
   & .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--gap); font: 500 1em / 1.4 var(--body);
     & li { padding: 11px 0; border-bottom: 1px solid var(--rule); opacity: 1; scale: none; } & li:nth-child(-n+3) { padding-top: 0; } }
 
@@ -82,6 +83,34 @@
     & h2 { font-size: clamp(40px, 4.6vw, 68px); line-height: .95; } & .text > p { font-size: 1.25em; line-height: 1.4; } & .go { margin-top: 26px; } }
   & footer { position: static; grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; margin-top: var(--space); padding-top: 18px; border-top: 1px solid var(--rule); font-size: 15px; & a:last-child { margin-left: auto; } }
 }
+/* Timeline and posts, on the page's own colours */
+.plain {
+  & :is(.time, .posts) { padding: var(--space) 0; & > * { grid-column: 1 / -1; max-width: none; } }
+  & .time-head { padding: 0; background: none; gap: 14px; }
+  & .years { margin-top: 44px; }
+  & .year { display: grid; grid-template-columns: 200px 1fr; column-gap: 60px; padding-bottom: 52px; }
+  & .year:last-child { padding-bottom: 0; }
+  & .when { top: 110px; width: auto; margin: 0; font-size: 60px; text-align: left; padding: 0; background: none; font-stretch: 80%; & .w > span { background: none; color: inherit; } }
+  & .year ol { padding: 0; gap: 0; }
+  & .spark, & .beam b { display: none; }
+  & .beam { left: 214px; background: var(--rule); }
+  & .entry { padding: 0 0 34px; background: none; border: 0; &::after { display: none; } &::before { left: -52px; top: 30px; width: 11px; height: 11px; background: var(--day); border-color: var(--hot); box-shadow: none; scale: none; } }
+  & .prize::before { background: var(--hot); }
+  & .year li:last-child { padding-bottom: 0; }
+  & .tag span, & .prize .tag span { color: var(--hot); }
+  & .entry > p { max-width: 42em; }
+  & .entry details { margin-top: 2px; } & .entry summary { padding: 8px 0; font-size: 1em; flex-direction: row; justify-content: flex-start; }
+  & .entry ul { max-width: 44em; padding-bottom: 6px; }
+  & .post { background: none; border: 0; padding: 0; & > :not(.shot) { margin-inline: 0; } }
+  & .shot::after { display: none; }
+  & .strip { max-width: none; }
+}
+@media (max-width: 960px) { .plain .year { grid-template-columns: 110px 1fr; } .plain .beam { left: 124px; } .plain .when { font-size: 38px; } }
+@media (max-width: 640px) { .plain {
+  & .year { display: block; } & .when { position: static; font-size: 44px; margin: 0 0 16px 24px; } & .year ol { padding-left: 24px; } & .beam { left: 5px; }
+  & .entry::before { left: -24px; top: 6px; }
+  & .posts .time-head { margin: 0; } & .strip { margin-inline: calc(-1 * var(--gutter)); } } }
+
 /* ---------- Wide screens: a composition of its own. It opens and closes on the crimson of the portrait's backdrop;
    between them the projects, then paired sections, the photographs and the artwork at full size ---------- */
 @media (min-width: 961px) {
@@ -100,7 +129,7 @@
     /* Opening: the photograph stands in the same velvet as the page */
     & .hero { min-height: var(--tall); padding: 0; color: #fff; grid-template-rows: 1fr auto auto 1fr; }
     & h1 { grid-area: 2 / 1 / 3 / 9; position: relative; z-index: 1; margin: 0; font-size: clamp(62px, 7.1vw, 108px); line-height: .9; font-stretch: 100%; }
-    & .intro { grid-area: 3 / 1 / 4 / 7; position: relative; z-index: 1; align-self: start; margin-top: 30px; max-width: 25em; & p { font-size: 1.2em; } }
+    & .intro { grid-area: 3 / 1 / 4 / 7; position: relative; z-index: 1; align-self: start; margin-top: 30px; max-width: 25em; & p { font-size: 1.2em; } & .line { font-size: clamp(28px, 2.5vw, 36px); max-width: 11em; } }
     & .hero .go { background: #fff; color: #4d0f22; &:hover { background: #2a0712; color: #fff; } }
     & .hero .print { grid-area: 1 / 6 / 5 / -1; align-self: end; justify-self: end; height: var(--tall); width: auto; max-width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 100%;
       mask: linear-gradient(90deg, #0000, #000 16% 86%, #0000); }
@@ -127,10 +156,6 @@
       & dl { display: block; & dt { font-size: 1.3em; margin-bottom: 4px; } & dd { margin-bottom: 26px; max-width: 24em; } } }
     & [data-key=iso] { grid-column: 6 / -1; &::before { display: none; } }
 
-    /* Experience: four posts, two by two, the place in large letters */
-    & [data-key=inside] { padding-bottom: 72px;
-      & dl { display: grid; grid-template: auto auto auto auto / 1fr 1fr; grid-auto-flow: column; gap: 0 var(--gap); & :is(dt, dd)::before { display: none; } & > :is(dt, dd) { padding: 0; }
-        & dt { font: 760 25px / 1.1 var(--display); font-stretch: 100%; margin-bottom: 8px; } & dd { max-width: 32em; margin-bottom: 34px; } } }
     & .side { padding: 0 0 var(--space); & .text > h2 { font-size: 30px; margin: 0 0 18px; } & .print { margin-bottom: 26px; }
       & dl dd { margin-bottom: 16px; } }
 

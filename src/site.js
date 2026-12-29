@@ -21,7 +21,7 @@ function keepPlace(change) {
   change();
   if (!here) return scrollTo({ top: 0, behavior: 'instant' });
   const box = here.getBoundingClientRect(), y = scrollY + box.top;
-  scrollTo({ top: root.classList.contains('plain') ? y - 90 : y + box.height / 2 - innerHeight / 2, behavior: 'instant' });
+  scrollTo({ top: root.classList.contains('plain') ? y - 90 : y + (box.height > innerHeight * 1.6 ? 0 : box.height / 2 - innerHeight / 2), behavior: 'instant' });
 }
 
 async function effects() {
@@ -56,7 +56,7 @@ button.addEventListener('click', async () => {
 
 // Marks the menu link of the part of the page that is in the middle of the screen
 const parts = [...document.querySelectorAll('main > section')], links = [...document.querySelectorAll('.places a')];
-const belongs = { photos: 'experience' };
+const belongs = { photos: 'experience', posts: 'experience' };
 const watch = new IntersectionObserver((entries) => {
   const here = entries.findLast((e) => e.isIntersecting)?.target; if (!here) return;
   const id = parts.slice(0, parts.indexOf(here) + 1).findLast((s) => s.id)?.id;
