@@ -14,9 +14,15 @@ function photo(src) {
 export async function hang(ready) { // ready(map) is called as each one arrives, decoded
   const next = async () => {
     for (let p; (p = waiting.shift());) {
-      const img = new Image(); img.src = p.src;
-      try { await img.decode(); } catch { continue; }
-      p.map.image = img; p.map.needsUpdate = true; await ready(p.map);
+      try { // unpacked in the background, already the right way up, so handing it to the graphics chip is quick
+        const file = await (await fetch(p.src)).blob();
+        p.map.image = await createImageBitmap(file, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); p.map.flipY = false;
+      } catch { // an older browser
+        const img = new Image(); img.src = p.src;
+        try { await img.decode(); } catch { continue; }
+        p.map.image = img;
+      }
+      p.map.needsUpdate = true; await ready(p.map);
     }
   };
   await Promise.all([next(), next(), next()]);
