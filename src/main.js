@@ -271,17 +271,19 @@ export async function museum() {
     if (slow > 60 && haste < .02 && quality > .5) { quality *= .85; slow = 0; measure(); }
   }
 
-  // Phones: give up sharpness only when that buys speed. A phone saving its battery draws 30 pictures a second however
-  // small they are, and then the sharp ones cost nothing. Tries .6, and if it helped, .8; then it stays as it is.
-  let usual = .016, trial = null, tuned = false;
+  // Phones: give up sharpness only when that buys speed, and take it back when there is room again. A phone saving its
+  // battery draws 30 pictures a second however small they are, so there the sharp ones cost nothing and stay.
+  const LEVELS = [.6, .8, 1]; let notch = 2, usual = .016, trial = null, frames = 0, tries = 3, firm = false;
   function tune(gap, resting) {
-    usual += (gap - usual) * .06;
-    if (tuned) return;
-    const go = (to) => { trial = { from: quality, was: usual, frames: 0 }; quality = to; measure(); };
-    if (!trial) { if (slow > 90 && resting) go(.6); return; }
-    if (++trial.frames < 90 || !resting) return;
-    if (quality < .7) { if (usual > trial.was * .88) { quality = 1; tuned = true; measure(); } else go(.8); }
-    else { tuned = true; if (usual > trial.was * 1.12) { quality = .6; measure(); } }
+    usual += (gap - usual) * .06; frames++;
+    const set = (to) => { notch = to; quality = LEVELS[to]; frames = slow = 0; measure(); };
+    const go = (to) => { trial = { from: notch, was: usual }; set(to); };
+    if (!resting || frames < 90) return;
+    if (trial) { // did the last change do any good?
+      const { from, was } = trial, lowered = notch < from; trial = null;
+      if (lowered ? usual > was * .88 : usual > .019 && usual > was * 1.12) { set(from); if (lowered) firm = true; else tries--; }
+    } else if (slow > 90 && notch && !firm) go(notch === 2 ? 0 : notch - 1);
+    else if (notch < 2 && tries && usual < .018 && frames > 240) go(notch + 1);
   }
 
   new ResizeObserver(measure).observe(document.body);
