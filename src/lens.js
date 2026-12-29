@@ -38,13 +38,13 @@ export function lens(renderer, phone) {
       vec2 d = vUv - 0.5; float r = dot(d * vec2(min(uAspect, 1.6), 1.0), d * vec2(min(uAspect, 1.6), 1.0));
       vec3 c = look(vUv);
       if (abs(uBend) * r > 0.0008) { // the middle of the picture hardly bends, so it is left alone
-        vec3 sum = vec3(0.0), weight = vec3(1e-4);
-        float grain = ${phone ? 'fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))' : '0.5'}; // hides that phones take fewer steps
-        for (int i = 0; i < ${phone ? 5 : 12}; i++) {
-          float t = (float(i) + grain) / ${phone ? '5.0' : '12.0'}; vec3 w = spectral(t) + 0.02;
+        ${phone ? `// one look for each colour
+        vec2 k = d * uBend * r; c = vec3(look(vUv - k * 0.35).r, c.g, look(vUv + k * 0.3).b);` : `vec3 sum = vec3(0.0), weight = vec3(1e-4);
+        for (int i = 0; i < 12; i++) {
+          float t = (float(i) + 0.5) / 12.0; vec3 w = spectral(t) + 0.02;
           sum += look(0.5 + d * (1.0 - uBend * r * (t - 0.4))) * w; weight += w;
         }
-        c = sum / weight;
+        c = sum / weight;`}
       } else if (uCrisp > 0.0) { // sharpen, but never past the brightest or darkest neighbour, so no halos
         vec3 t = texture2D(tex, vUv).rgb, n = texture2D(tex, vUv + vec2(0.0, uPx.y)).rgb, s = texture2D(tex, vUv - vec2(0.0, uPx.y)).rgb, e = texture2D(tex, vUv + vec2(uPx.x, 0.0)).rgb, w = texture2D(tex, vUv - vec2(uPx.x, 0.0)).rgb;
         c += (clamp(t + (t * 4.0 - n - s - e - w) * uCrisp, min(t, min(min(n, s), min(e, w))), max(t, max(max(n, s), max(e, w)))) - t) * (1.0 - texture2D(glass, vUv).a);
@@ -61,6 +61,15 @@ export function lens(renderer, phone) {
     }`);
 
   const box = new THREE.Vector4(), both = new THREE.Vector4(); // the part of the picture with glass in it
+  // While the page moves on a phone, even the last step is drawn small: into the bottom left corner of the canvas, which is
+  // then enlarged to fill the screen. Resizing the canvas instead would stall, and drawing it whole was most of the work
+  const canvas = renderer.domElement, whole = new THREE.Vector2(); let corner = false;
+  function frameUp(small) {
+    const { width, height } = quick.picture;
+    if (small) { renderer.setViewport(0, 0, width / renderer.getPixelRatio(), height / renderer.getPixelRatio()); } else if (corner) { renderer.getSize(whole); renderer.setViewport(0, 0, whole.x, whole.y); }
+    if (small !== corner) canvas.style.transform = small ? `scale(${canvas.width / width}, ${canvas.height / height})` : '';
+    corner = small;
+  }
   return {
     wave: final.uniforms.uWave.value, // x, y, radius, strength
     resize(w, h, ratio, crisp, moving = ratio) {
@@ -69,6 +78,7 @@ export function lens(renderer, phone) {
         const W = Math.max(1, Math.round(w * r)), H = Math.max(1, Math.round(h * r));
         set.panes.setSize(W, H); set.picture.setSize(W, H); set.box.set(0, 0, W, H);
       }
+      if (corner) { corner = false; canvas.style.transform = ''; }
       for (const g of glow) g.setSize(Math.max(1, Math.ceil(w / 3)), Math.max(1, Math.ceil(h / 3)));
       bright.uniforms.px.value.set(1.2 / w, 1.2 / h);
       final.uniforms.uAspect.value = w / h;
@@ -105,13 +115,13 @@ export function lens(renderer, phone) {
       renderer.setRenderTarget(panes); renderer.render(glass.scene, camera);
       if (amount > .01) {
         bright.uniforms.tex.value = picture.texture; run(bright, glow[0]);
-        for (const s of [1, 2.2]) {
+        for (const s of moving ? [1.7] : [1, 2.2]) {
           blur.uniforms.tex.value = glow[0].texture; blur.uniforms.dir.value.set(s / glow[0].width, 0); run(blur, glow[1]);
           blur.uniforms.tex.value = glow[1].texture; blur.uniforms.dir.value.set(0, s / glow[0].height); run(blur, glow[0]);
         }
       }
       final.uniforms.uGlow.value = amount > .01 ? amount : 0; final.uniforms.uBend.value = bend;
-      run(final, null);
+      frameUp(moving && quick.picture.width < canvas.width); run(final, null);
     },
   };
 }

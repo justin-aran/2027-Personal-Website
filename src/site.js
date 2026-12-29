@@ -16,7 +16,7 @@ function name() {
 
 // The section being read stays in place when the page changes shape around it
 function keepPlace(change) {
-  const all = [...document.querySelectorAll('main > section:not(.pass)')], middle = innerHeight / 2;
+  const all = [...document.querySelectorAll('main section:not(.pass)')], middle = innerHeight / 2;
   const here = scrollY < 80 ? null : all.find((s) => s.getBoundingClientRect().bottom > middle);
   change();
   if (!here) return scrollTo({ top: 0, behavior: 'instant' });
@@ -55,7 +55,7 @@ button.addEventListener('click', async () => {
 });
 
 // Marks the menu link of the part of the page that is in the middle of the screen
-const parts = [...document.querySelectorAll('main > section')], links = [...document.querySelectorAll('.places a')];
+const parts = [...document.querySelectorAll('main section')], links = [...document.querySelectorAll('.places a')];
 const belongs = { photos: 'experience', posts: 'experience' };
 const watch = new IntersectionObserver((entries) => {
   const here = entries.findLast((e) => e.isIntersecting)?.target; if (!here) return;

@@ -19,7 +19,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.getElementById('stage');
 const sections = [...document.querySelectorAll('[data-key]')];
 const names = sections.map((s) => s.dataset.key);
-const swinging = [...document.querySelectorAll('.work, .right, .left')].map((el) => ({ el, panel: el.querySelector('.text, .label'), leaning: el.querySelectorAll(matchMedia('(max-width: 640px)').matches ? 'h2' : 'h2, .tools') })); // the tools are many small things to move for a phone
+const small = Math.min(innerWidth, innerHeight) <= 640;
+// On phones the page scrolls on its own thread. Words moved from here would arrive a moment late and shiver, so there they simply scroll
+const swinging = small ? [] : [...document.querySelectorAll('.work, .right, .left')].map((el) => ({ el, panel: el.querySelector('.text, .label'), leaning: el.querySelectorAll('h2, .tools') }));
 const stops = names.map((n) => keys[n]);
 const at = Object.fromEntries(names.map((n, i) => [n, i]));
 
@@ -51,7 +53,7 @@ export async function museum() {
     streaks: streaks(shared),
     zoetrope: zoetrope(['afk', 'festival', 'wika', 'stem', 'citadel', 'camp', 'alpas', 'sinag']),
   };
-  const phone = Math.min(innerWidth, innerHeight) <= 640, man = figure(shared, skin, phone ? 2 : 4), stateAt = staging(at, rooms.maze.userData.route), view = optics(renderer, phone), glass = glassware(shared, !phone);
+  const phone = small, man = figure(shared, skin, phone ? 1 : 4), stateAt = staging(at, rooms.maze.userData.route), view = optics(renderer, phone), glass = glassware(shared, !phone);
   const ripple = { age: 9, x: .5, y: .5, force: 1 };
   const drop = (x, y, force) => { if (!calm.matches) Object.assign(ripple, { age: 0, x, y, force }); };
   addEventListener('click', (e) => { if (e.detail) drop(e.clientX / innerWidth, 1 - e.clientY / H, .7); }); // the room answers every click
@@ -75,7 +77,8 @@ export async function museum() {
 
   let W, H, portrait, shape, centres, leaves, middles, quality = 1;
   // Phones: how sharp the picture is while the page moves, and the highest of LEVELS (below) it may have at rest. The words are always sharp
-  const PACE = [[1.5, 2], [1.25, 2], [1.25, 1], [1, 0]]; let rung = 0, scrolled = -1e4;
+  const PACE = [[1.25, 2], [1, 1], [.8, 0]]; let rung = 0, scrolled = -1e4;
+  if (phone) addEventListener('touchmove', () => { scrolled = performance.now(); }, { passive: true }); // lighten the picture before the page starts to move, not after
   addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
 
   // Portrait screens see a wider cone, with the subject above the words instead of beside them
@@ -111,7 +114,7 @@ export async function museum() {
   function measure() {
     if (!open) return; // the plain page is showing
     W = innerWidth; H = canvas.clientHeight; portrait = W < H; shape = portrait ? 'tall' : W / H < 1.55 ? 'narrow' : 'wide';
-    const ratio = Math.min(devicePixelRatio, phone ? 2.5 : portrait ? 2 : 1.75) * quality, moving = Math.min(ratio, PACE[rung][0]);
+    const ratio = Math.min(devicePixelRatio, phone ? 2.2 : portrait ? 2 : 1.75) * quality, moving = Math.min(ratio, PACE[rung][0]);
     const size = [W, H, ratio, moving].join();
     if (size !== drawn) { // a phone's address bar sliding away also counts as a resize, but the picture stays the same size: do not rebuild it
       drawn = size; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
@@ -164,7 +167,9 @@ export async function museum() {
     const t = smoothstep(hold, 0, 1); long.pos.lerpVectors(from.pos, pos, t); long.look.lerpVectors(from.look, look, t); long.quat.slerpQuaternions(from.quat, quat, t); long.roll = lerp(from.roll, long.drift.roll, t);
   }
   const roll = glide(() => open && !calm.matches);
+  let shaded = false;
   function frame(now) {
+    if (phone && now - before < 10.5) return; // 120 pictures a second would only heat the phone until it slows down. A steady 60 is smoother
     const gap = (now - before) / 1000, dt = Math.min(.05, gap); before = now;
     roll(dt);
     const still = calm.matches;
@@ -270,18 +275,22 @@ export async function museum() {
       if (seen === was[n]) return; was[n] = seen;
       panel.style.setProperty('--near', near); for (const h of leaning) h.style.setProperty('--v', seen.split(' ')[1]);
     });
+    if (!phone) { // the read-out is not shown on phones
     camera.getWorldDirection(dir);
     const inHall = u > at.dive + .5 && u < at.threshold; // the corridor has its own idea of up
     const pitch = Math.round(radToDeg(Math.asin(clamp(inHall ? -dir.z : dir.y, -1, 1))));
     const text = (Math.abs(pitch) < 2 ? 'Looking straight ahead' : `Looking ${pitch > 0 ? 'up' : 'down'} ${Math.abs(pitch)}°`) + (pace > 1 ? ` at ${pace.toFixed(0)} m/s` : '');
     if (text !== said) readout.textContent = said = text;
     const tilt = `${(-mix('roll')).toFixed(1)}deg`; if (tilt !== tilted) level.style.rotate = tilted = tilt;
+    }
 
     ripple.age += dt;
     const w = Math.min(1, ripple.age / 1.1);
     view.wave.set(ripple.x, ripple.y, (1 - (1 - w) ** 3) * 1.3, (1 - w) ** 1.5 * ripple.force);
     const moving = phone && (haste > .02 || now - scrolled < 180);
-    if (rooms.atrium.visible && (beat % (moving ? 4 : 2) === 0 || still)) renderer.shadowMap.needsUpdate = true; // shadows move slowly enough to redraw every other frame
+    // Shadows move slowly enough to redraw every other frame, and on phones to wait until the page rests
+    if (rooms.atrium.visible && (!shaded || still || (!moving && beat % 2 === 0))) renderer.shadowMap.needsUpdate = true;
+    shaded = rooms.atrium.visible;
     beat++;
     view.render(scene, camera, (1 - daylit) * .75 + daylit * dusk * .3, speed * .85, glass, moving);
 
