@@ -4,7 +4,7 @@ import { theme } from './theme.js';
 
 const root = document.documentElement, button = document.getElementById('view'), label = button.querySelector('span');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let show = null, busy = false;
+let show = null, loading = null, busy = false;
 
 theme(document.getElementById('theme'));
 
@@ -25,10 +25,10 @@ function keepPlace(change) {
 }
 
 async function effects() {
-  const first = !show;
+  const first = !show, again = !!loading;
   keepPlace(() => { root.classList.remove('plain'); if (!first) root.classList.add('moves'); });
   if (first) {
-    try { const { museum } = await import('./main.js'); show = await museum(); } catch (e) {
+    try { show = await (loading ??= import('./main.js').then(({ museum }) => museum())); if (again && !root.classList.contains('plain')) show.open(); } catch (e) {
       console.warn('The effects need WebGL, so the plain page is shown instead.', e);
       root.classList.add('plain'); root.classList.remove('moves', 'railed'); button.hidden = true;
       return;

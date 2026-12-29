@@ -56,12 +56,12 @@ export const machine = {
     varying vec3 vL, vP, vN, vAcross, vUp;
     // Circuit traces, printed as a change of grating direction: invisible until the light catches them
     float trace(vec2 p) {
-      p *= 3.2; vec2 c = floor(p), f = fract(p) - 0.5;
+      p *= 3.2; float w = length(fwidth(p)) * 0.6; vec2 c = floor(p), f = fract(p) - 0.5;
       float h = fract(sin(dot(c, vec2(27.1, 91.7))) * 4375.5);
       if (h > 0.5) f.x = -f.x;
       float d = min(abs(length(f - vec2(0.5)) - 0.5), abs(length(f + vec2(0.5)) - 0.5));
       float dotted = h > 0.82 ? length(f) - 0.2 : 1.0;
-      return step(min(d - 0.09, dotted), 0.0);
+      return 1.0 - smoothstep(-w, w, min(d - 0.09, dotted));
     }
     void main() {
       if (abs(vL.x) < uPort.x && abs(vL.y - uPort.z) < uPort.y && vL.z < uPort.w) discard; // the way in
@@ -89,7 +89,7 @@ export const crt = {
     uniform sampler2D map; uniform float uTime; varying vec2 vUv; varying vec3 vP, vN;
     void main() {
       vec3 V = normalize(cameraPosition - vP), N = normalize(vN);
-      vec3 c = texture2D(map, vUv).rgb * 1.25;
+      vec3 c = texture2D(map, vUv, -0.7).rgb * 1.25;
       c *= 0.78 + 0.22 * sin(vUv.y * 620.0);
       c += vec3(0.10, 0.012, 0.004) * smoothstep(0.12, 0.0, abs(fract(vUv.y + uTime * 0.13) - 0.5)); // refresh bar
       vec3 R = reflect(-V, N);

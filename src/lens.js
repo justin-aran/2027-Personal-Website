@@ -26,9 +26,9 @@ export function lens(renderer) {
       c += (texture2D(tex, vUv + dir * 3.231).rgb + texture2D(tex, vUv - dir * 3.231).rgb) * 0.0703;
       gl_FragColor = vec4(c, 1.0);
     }`);
-  const final = pass({ tex: { value: picture.texture }, soft: { value: glow[0].texture }, glass: { value: panes.texture }, uGlow: { value: 0 }, uBend: { value: 0 }, uAspect: { value: 1 }, uWave: { value: new THREE.Vector4() } }, /* glsl */ `
+  const final = pass({ tex: { value: picture.texture }, soft: { value: glow[0].texture }, glass: { value: panes.texture }, uGlow: { value: 0 }, uBend: { value: 0 }, uAspect: { value: 1 }, uPx: { value: new THREE.Vector2() }, uCrisp: { value: 0 }, uWave: { value: new THREE.Vector4() } }, /* glsl */ `
     ${optics}
-    uniform sampler2D tex, soft, glass; uniform float uGlow, uBend, uAspect; uniform vec4 uWave; varying vec2 vUv;
+    uniform sampler2D tex, soft, glass; uniform float uGlow, uBend, uAspect, uCrisp; uniform vec2 uPx; uniform vec4 uWave; varying vec2 vUv;
     vec3 look(vec2 uv) { vec4 g = texture2D(glass, uv); return texture2D(tex, uv).rgb * (1.0 - g.a) + g.rgb; }
     void main() {
       vec2 d = vUv - 0.5; float r = dot(d * vec2(min(uAspect, 1.6), 1.0), d * vec2(min(uAspect, 1.6), 1.0));
@@ -40,6 +40,9 @@ export function lens(renderer) {
           sum += look(0.5 + d * (1.0 - uBend * r * (t - 0.4))) * w; weight += w;
         }
         c = sum / weight;
+      } else if (uCrisp > 0.0) { // sharpen, but never past the brightest or darkest neighbour, so no halos
+        vec3 t = texture2D(tex, vUv).rgb, n = texture2D(tex, vUv + vec2(0.0, uPx.y)).rgb, s = texture2D(tex, vUv - vec2(0.0, uPx.y)).rgb, e = texture2D(tex, vUv + vec2(uPx.x, 0.0)).rgb, w = texture2D(tex, vUv - vec2(uPx.x, 0.0)).rgb;
+        c += (clamp(t + (t * 4.0 - n - s - e - w) * uCrisp, min(t, min(min(n, s), min(e, w))), max(t, max(max(n, s), max(e, w)))) - t) * (1.0 - texture2D(glass, vUv).a);
       }
       if (uWave.w > 0.001) { // a ring running outwards through the picture, as through water
         vec2 q = (vUv - uWave.xy) * vec2(uAspect, 1.0); float far = length(q), k = (far - uWave.z) * 16.0;
@@ -55,13 +58,34 @@ export function lens(renderer) {
   const box = new THREE.Vector4(), wasBox = new THREE.Vector4(), both = new THREE.Vector4(); // the part of the picture with glass in it
   return {
     wave: final.uniforms.uWave.value, // x, y, radius, strength
-    resize(w, h, ratio) {
+    resize(w, h, ratio, crisp) {
+      picture.samples = ratio > 2.4 ? 2 : 4; // pixels this small need less smoothing
+      final.uniforms.uCrisp.value = crisp; final.uniforms.uPx.value.set(1 / (w * ratio), 1 / (h * ratio));
       panes.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
       picture.setSize(Math.max(1, w * ratio), Math.max(1, h * ratio));
       wasBox.set(0, 0, w * ratio, h * ratio);
       for (const g of glow) g.setSize(Math.max(1, Math.ceil(w / 3)), Math.max(1, Math.ceil(h / 3)));
       bright.uniforms.px.value.set(1.2 / w, 1.2 / h);
       final.uniforms.uAspect.value = w / h;
+    },
+    // Builds the programs for something without holding up the page, then draws it once in a corner nobody sees
+    async prepare(thing, camera, lit) {
+      renderer.setRenderTarget(picture); const built = renderer.compileAsync(thing, camera, lit); renderer.setRenderTarget(null);
+      await built;
+    },
+    async prepareSelf(glass, camera) {
+      const all = [];
+      for (const [m, to] of [[bright, glow[0]], [blur, glow[0]], [final, null]]) { quad.material = m; renderer.setRenderTarget(to); all.push(renderer.compileAsync(stage, eye)); }
+      renderer.setRenderTarget(panes); all.push(renderer.compileAsync(glass.scene, camera)); renderer.setRenderTarget(null);
+      await Promise.all(all);
+    },
+    tryOut(thing, camera) {
+      const seen = []; thing.traverse((o) => { seen.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+      const { x, y, z, w } = picture.viewport; picture.viewport.set(0, 0, 4, 4);
+      const clear = renderer.autoClear; renderer.autoClear = false;
+      renderer.setRenderTarget(picture); renderer.render(thing, camera); renderer.setRenderTarget(null);
+      renderer.autoClear = clear; picture.viewport.set(x, y, z, w);
+      for (const [o, visible, culled] of seen) { o.visible = visible; o.frustumCulled = culled; }
     },
     render(scene, camera, amount, bend, glass) {
       picture.resolveDepthBuffer = glass.panes.visible; // only the sheets of glass need to know what stands in front of them

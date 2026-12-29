@@ -3,12 +3,28 @@ import * as THREE from 'three';
 import { optics } from './shaders.js';
 import { keys, GALLERY, ART, CORRIDOR_TOP } from './walk.js';
 
-const loader = new THREE.TextureLoader();
-export function photo(src) {
-  const map = loader.load(src);
+// Photographs wait until the first room is on screen, so they never compete with it for the connection
+const waiting = [];
+function photo(src) {
+  const map = new THREE.Texture();
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  waiting.push({ map, src });
   return map;
 }
+export async function hang(ready) { // ready(map) is called as each one arrives, decoded
+  const next = async () => {
+    for (let p; (p = waiting.shift());) {
+      const img = new Image(); img.src = p.src;
+      try { await img.decode(); } catch { continue; }
+      p.map.image = img; p.map.needsUpdate = true; await ready(p.map);
+    }
+  };
+  await Promise.all([next(), next(), next()]);
+}
+const printed = (o) => { // a picture sampled a touch sharper than the graphics chip would choose
+  const m = new THREE.MeshBasicMaterial(o); m.onBeforeCompile = crisp; return m;
+};
+const crisp = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, -0.7);'); };
 
 /* ---------- One frame, three portraits. Fins stand at right angles to the back picture:
    from the left you see only their left faces, from the right only their right faces. ---------- */
@@ -23,7 +39,7 @@ export function portraits(left, front, right) {
     });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: photo(map) }));
+    return new THREE.Mesh(geo, printed({ map: photo(map) }));
   };
   const strips = Array.from({ length: N }, (_, i) => i), at = (i) => i * s - W / 2;
   g.add(
@@ -131,8 +147,8 @@ export function zoetrope(names) {
   names.forEach((name, i) => {
     const holder = new THREE.Group(), map = photo(`./art/${name}.webp`);
     // Readable from outside and, through the gap, from inside: the back is not a mirror image
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map }));
-    const back = new THREE.Mesh(front.geometry, new THREE.MeshBasicMaterial({ map, color: '#9a98a0' })); back.rotation.y = Math.PI; back.position.z = -.02;
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), printed({ map }));
+    const back = new THREE.Mesh(front.geometry, printed({ map, color: '#9a98a0' })); back.rotation.y = Math.PI; back.position.z = -.02;
     const wide = name === 'festival' ? 1131 / 1600 : name === 'camp' ? .75 : 1;
     front.scale.set(H * wide, H, 1); back.scale.copy(front.scale);
     holder.rotation.y = (i / names.length) * Math.PI * 2; front.position.z = R; back.position.z = R - .02;

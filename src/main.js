@@ -5,7 +5,8 @@ import { figure } from './figure.js';
 import { performance as staging, EYE } from './performance.js';
 import { lens as optics } from './lens.js';
 import { glass as glassware, PANES } from './glass.js';
-import { portraits, impossible, rings, streaks, zoetrope } from './pictures.js';
+import { portraits, impossible, rings, streaks, zoetrope, hang } from './pictures.js';
+import { body as sculpture } from './man.js';
 import { sound } from './sound.js';
 import { isNight } from './theme.js';
 import { rail } from './rail.js';
@@ -28,10 +29,10 @@ export async function museum() {
   rail(sections);
 
   // The wall and the last word are drawn with the display face, so wait for it (but not forever)
-  await Promise.race([
-    document.fonts.load('ultra-expanded 800 100px "Anybody Variable"', 'Justin Hello'),
+  const [skin] = await Promise.all([sculpture(), Promise.race([
+    document.fonts.load('ultra-expanded 800 100px "Anybody Variable"', 'JustinHello'), // no space: it would fetch two more files
     new Promise((r) => setTimeout(r, 3000)),
-  ]).catch(() => {});
+  ]).catch(() => {})]);
 
   const shared = { uTime: { value: 8 }, uStir: { value: 0 }, uSpeed: { value: 0 }, uBoot: { value: 1 }, uNight: { value: +isNight() } };
   const scene = new THREE.Scene();
@@ -48,12 +49,12 @@ export async function museum() {
     streaks: streaks(shared),
     zoetrope: zoetrope(['afk', 'festival', 'wika', 'stem', 'citadel', 'camp', 'alpas', 'sinag']),
   };
-  const man = figure(shared), stateAt = staging(at, rooms.maze.userData.route), view = optics(renderer), glass = glassware(shared);
+  const phone = Math.min(innerWidth, innerHeight) <= 640, man = figure(shared, skin), stateAt = staging(at, rooms.maze.userData.route), view = optics(renderer), glass = glassware(shared, !phone);
   const ripple = { age: 9, x: .5, y: .5, force: 1 };
   const drop = (x, y, force) => { if (!calm.matches) Object.assign(ripple, { age: 0, x, y, force }); };
   addEventListener('click', (e) => { if (e.detail) drop(e.clientX / innerWidth, 1 - e.clientY / H, .7); }); // the room answers every click
   const noise = sound(document.getElementById('sound'));
-  scene.add(...Object.values(rooms), man.root);
+  scene.add(rooms.atrium, man.root); // the other rooms are hung in the background, see below
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
@@ -105,9 +106,9 @@ export async function museum() {
   function measure() {
     if (!open) return; // the plain page is showing
     W = innerWidth; H = canvas.clientHeight; portrait = W < H; shape = portrait ? 'tall' : W / H < 1.55 ? 'narrow' : 'wide';
-    renderer.setPixelRatio(Math.min(devicePixelRatio, portrait ? 2 : 1.75) * quality);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 3 : portrait ? 2 : 1.75) * quality); // phones: every pixel the screen has
     renderer.setSize(W, H, false);
-    view.resize(W, H, renderer.getPixelRatio());
+    view.resize(W, H, renderer.getPixelRatio(), phone ? (quality < 1 ? .45 : .2) : 0);
     camera.aspect = W / H;
     const max = document.documentElement.scrollHeight - innerHeight;
     centres = sections.map((s) => clamp(s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, 0, max));
@@ -221,6 +222,7 @@ export async function museum() {
       const lag = Math.abs(trail[n] - u);
       man.show(n + 1, stance || (lag > .012 && lag < .6) ? stateAt(stance ? u : trail[n], time - (n + 1) * .1, shape, drawnNow, stance) : null);
     });
+    for (const r of waiting) if (r.visible) enter(r); // the visitor got here before we did
     const lit = (r) => (r === 'day' || r === 'end' ? 1 : 0);
     glass.update(dt, names[i], names[i + 1], t, camera, portrait, speed, still);
     const daylit = lerp(lit(a.room), lit(b.room), smoothstep(f, .35, .7)); man.day.value = daylit * (1 - dusk);
@@ -263,19 +265,43 @@ export async function museum() {
     view.render(scene, camera, (1 - daylit) * .75 + daylit * dusk * .3, speed * .85, glass);
 
     // Struggling machines get a softer picture rather than a slower one; it changes only at rest, where nobody feels it
-    if (gap < .25) slow = gap > .019 ? slow + 1 : Math.max(0, slow - 1); // longer gaps mean a hidden window, not a slow machine
-    if (slow > 60 && haste < .02 && quality > .5 && !document.hidden) { quality *= .85; slow = 0; measure(); }
+    if (gap > .25 || document.hidden || waiting.size || !hung) return; // longer gaps mean a hidden window, not a slow machine
+    slow = gap > .019 ? slow + 1 : Math.max(0, slow - 1);
+    if (phone) return tune(gap, haste < .02);
+    if (slow > 60 && haste < .02 && quality > .5) { quality *= .85; slow = 0; measure(); }
+  }
+
+  // Phones: give up sharpness only when that buys speed. A phone saving its battery draws 30 pictures a second however
+  // small they are, and then the sharp ones cost nothing. Tries .6, and if it helped, .8; then it stays as it is.
+  let usual = .016, trial = null, tuned = false;
+  function tune(gap, resting) {
+    usual += (gap - usual) * .06;
+    if (tuned) return;
+    const go = (to) => { trial = { from: quality, was: usual, frames: 0 }; quality = to; measure(); };
+    if (!trial) { if (slow > 90 && resting) go(.6); return; }
+    if (++trial.frames < 90 || !resting) return;
+    if (quality < .7) { if (usual > trial.was * .88) { quality = 1; tuned = true; measure(); } else go(.8); }
+    else { tuned = true; if (usual > trial.was * 1.12) { quality = .6; measure(); } }
   }
 
   new ResizeObserver(measure).observe(document.body);
   addEventListener('resize', measure);
-  // Draw every room once, out of sight, so none of them stutters the first time it is entered
-  function rehearse() {
-    const shown = [];
-    for (const s of [scene, glass.scene]) s.traverse((o) => { shown.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
-    view.render(scene, camera, 1, 1, glass);
-    renderer.shadowMap.needsUpdate = true;
-    for (const [o, visible, culled] of shown) { o.visible = visible; o.frustumCulled = culled; }
+  // The first room is shown as soon as it is ready. The rest are got ready one at a time while you look at it, each drawn
+  // once out of sight, so none of them stutters the first time it is entered
+  const { streaks: dust, corridor: hall, maze: dark, lines, impossible: triangle, rings: moire, portraits: faces, zoetrope: drum, shards: word } = rooms;
+  const waiting = new Set([dust, hall, dark, lines, triangle, moire, faces, drum, word]); let hung = false;
+  for (const r of waiting) r.visible = false;
+  function enter(room) { waiting.delete(room); scene.add(room); }
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 300 }) : setTimeout(r, 30)));
+  async function prepareRest() {
+    const unlit = new THREE.Scene();
+    for (const room of [...waiting]) {
+      await idle(); if (!waiting.has(room)) continue;
+      await view.prepare(room, camera, unlit); await idle();
+      if (waiting.has(room)) { view.tryOut(room, camera); enter(room); }
+    }
+    await hang(async (map) => { await idle(); renderer.initTexture(map); });
+    hung = true;
   }
   // Choose the sharpness once, before anything is shown, by timing this machine on a real picture
   function calibrate() {
@@ -286,11 +312,14 @@ export async function museum() {
     if (each > 8) { quality = clamp(Math.sqrt(8 / each), .8, 1); measure(); }
   }
   open = true; measure();
-  rehearse();
-  calibrate();
+  const start = where(), early = start > .3; // opened half way down, or switched on from the plain page: that room comes first
+  if (early) for (const room of [...waiting]) enter(room);
+  await Promise.all([view.prepare(scene, camera), view.prepareSelf(glass, camera)]);
+  if (!phone) { view.render(scene, camera, 1, 1, glass); calibrate(); } // phones are judged by how they really run, in tune()
   if (scrollY < 40 && !calm.matches) shared.uBoot.value = 0; // the opening only plays when you start at the door
-  setTimeout(() => { if (open) rehearse(); }, 1500); // again once the photographs are here
-  renderer.setAnimationLoop(frame);
+  open = !document.documentElement.classList.contains('plain'); // they may have changed their mind while it loaded
+  before = performance.now(); if (open) renderer.setAnimationLoop(frame);
+  prepareRest();
 
   return {
     open() { open = true; u = null; was.length = 0; before = performance.now(); measure(); renderer.setAnimationLoop(frame); },

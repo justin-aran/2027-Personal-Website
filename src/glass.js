@@ -25,13 +25,13 @@ const common = /* glsl */ `
   uniform sampler2D uPicture, uDepth; uniform vec2 uSize; uniform mat4 uProj;
   vec2 seen(vec3 p) { vec4 c = uProj * vec4(p, 1.0); return clamp(c.xy / max(c.w, 1e-3) * 0.5 + 0.5, 0.002, 0.998); }`;
 
-export function glass(shared) {
+export function glass(shared, fine) {
   const scene = new THREE.Scene();
   const view = { uPicture: { value: null }, uDepth: { value: null }, uSize: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() } };
 
   /* A drop of liquid glass that travels with the visitor and is pulled out of shape by speed */
   const centre = { value: new THREE.Vector3() }, radius = { value: .1 }, pull = { value: new THREE.Vector3() };
-  const drop = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 24), new THREE.ShaderMaterial({
+  const drop = new THREE.Mesh(new THREE.IcosahedronGeometry(1, fine ? 24 : 14), new THREE.ShaderMaterial({
     uniforms: { ...view, uTime: shared.uTime, uCentre: centre, uRadius: radius, uPull: pull },
     vertexShader: /* glsl */ `
       uniform vec3 uCentre, uPull; uniform float uRadius, uTime;

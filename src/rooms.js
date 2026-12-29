@@ -37,7 +37,7 @@ function nameOnWall(name, shared) {
   mesh.material.onBeforeCompile = (s) => {
     s.uniforms.uBoot = shared.uBoot; s.uniforms.uNight = shared.uNight;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBoot, uNight;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <map_fragment>', `diffuseColor *= texture2D(map, vMapUv, -0.7); // a touch sharper than the graphics chip would choose
         float burn = uBoot * 1.5 - (vMapUv.x * 0.8 + (1.0 - vMapUv.y) * 0.4);
         diffuseColor.a *= smoothstep(0.0, 0.015, burn);`)
       .replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight, vec3(1.0, 0.055, 0.02) * 1.15, uNight); // after dark the name is a neon sign
