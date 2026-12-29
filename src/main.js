@@ -121,7 +121,7 @@ export async function museum() {
       view.resize(W, H, ratio, phone ? (quality < 1 ? .45 : .25) : 0, moving);
     }
     camera.aspect = W / H;
-    const max = document.documentElement.scrollHeight - innerHeight;
+    const max = document.documentElement.scrollHeight - document.querySelector('.end').offsetHeight - innerHeight; // the walk ends where the page begins to lift
     centres = sections.map((s) => clamp(s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, 0, max));
     // A stop with much to read is not a point but a stretch: the visitor stays there until its last section has gone by
     leaves = centres.map((c, i) => {

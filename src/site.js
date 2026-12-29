@@ -1,12 +1,14 @@
 // Two ways to see the same page. With effects: the museum in main.js. Plain: an ordinary web page, styled in plain.css.
 // Effects are the default; the choice is remembered. The 3D code is only downloaded when it is wanted.
 import { theme } from './theme.js';
+import { footer } from './footer.js';
 
 const root = document.documentElement, button = document.getElementById('view'), label = button.querySelector('span');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let show = null, loading = null, busy = false;
 
 theme(document.getElementById('theme'));
+footer();
 
 function name() {
   const plain = root.classList.contains('plain');

@@ -110,9 +110,10 @@
     & summary { padding: 15px 0; font-size: 17px; justify-content: space-between; flex-direction: row-reverse; } & details p { max-width: 40em; padding-bottom: 18px; color: var(--soft); } }
 
   /* ---------- Contact ---------- */
-  & .contact { padding-block: 64px calc(16px + var(--dock)); background: var(--velvet); color: #fff; --rule: #ffffff3d;
+  & .contact { padding-block: 72px; background: var(--velvet); color: #fff; --rule: #ffffff3d;
     & h2 { font-size: clamp(42px, 12vw, 76px); line-height: .95; } & .text { text-align: center; & > p { max-width: 27em; margin: 16px auto 26px; font-size: 18px; color: #ffffffe0; } } }
-  & footer { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; & a { margin: 0; padding: 8px 0; } & a:hover { color: #fff; } }
+  & main { background: var(--day); }
+  & .end { --floor: #1f050d; --on-floor: #ffd5df; padding-inline: var(--edge); }
 }
 
 /* ---------- Tablets ---------- */
@@ -156,8 +157,7 @@
     & [data-key=art] .text { display: grid; grid-template-columns: 1fr auto; align-items: end; & > h2, & > .wall { grid-column: 1 / -1; } & > .links { margin: 0; } & > .links a { padding: 0; } }
     & .wall { margin-top: 32px; gap: 14px; & div { gap: 14px; } }
     & .pair { grid-template-columns: 1fr 1.25fr; gap: 72px; }
-    & .contact { padding-top: 104px; }
-    & footer { margin-top: 88px; justify-content: flex-start; & a:last-child { margin-left: auto; } }
+    & .contact { padding-block: 120px; }
   }
 }
 @media (hover: hover) {

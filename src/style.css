@@ -184,7 +184,7 @@ h3 { font: 760 clamp(25px, 2vw, 32px) / 1.05 var(--display); font-stretch: 112%;
 .print { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-weight: 600; }
 .links a { padding: 10px 0; text-underline-offset: 5px; }
-.links a:hover, footer a:hover, .faq a:hover { color: var(--hot); }
+.links a:hover, .faq a:hover { color: var(--hot); }
 
 .tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px .85em;
   font: 640 clamp(20px, 1.75vw, 28px) / 1.35 var(--display); font-stretch: 88%; }
@@ -214,11 +214,20 @@ dt { font-weight: 700; padding-right: .4em; }
 
 .contact { min-height: 100svh; align-items: flex-end; justify-content: center; padding-bottom: 96px; }
 .contact .text { justify-items: center; text-align: center; }
-footer {
-  position: absolute; inset: auto var(--gutter) 10px;
-  display: flex; justify-content: flex-end; gap: 28px; font-size: 14px; white-space: nowrap;
-}
-footer a { padding: 10px 0; margin: -10px 0; }
+/* ---------- The end. The footer is stuck to the bottom of the window, underneath; the page and the 3D picture slide up off it ---------- */
+#hall, main { z-index: 1; }
+.fold { position: absolute; inset: auto 0 0; height: 1px; pointer-events: none; }
+.end { position: sticky; z-index: 0; bottom: 0; overflow: clip; container-type: inline-size;
+  display: flex; flex-direction: column; gap: clamp(14px, 2.2vw, 34px); padding: 32px var(--gutter) calc(14px + var(--dock)); background: var(--floor, #f0260e); color: var(--on-floor, #150302); }
+.end-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; font-weight: 600; }
+.end nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.end nav a { padding: 10px 0; margin-top: -10px; text-underline-offset: 5px; }
+.end nav a:hover { text-decoration-thickness: 2px; }
+.end-name { display: flex; justify-content: space-between; font: 800 15.2cqi / .8 var(--display); font-stretch: 100%; letter-spacing: -.02em; white-space: nowrap; user-select: none; cursor: default; }
+.end-name > span { display: flex; }
+.end-name > span > span { display: block; overflow: clip; padding: .2em .012em .06em; margin: 0 -.012em; }
+.end-name > span > span > span { display: block; transform-origin: 50% 100%; }
+.end-name.under > span > span > span { transform: translateY(130%); }
 
 /* Arrivals. Each block plays once, in reading order: heading, then rules, then words. All of it lands within a second */
 @media (prefers-reduced-motion: no-preference) {
@@ -264,7 +273,8 @@ html:not(.plain) :is(.time, .posts) { --card: #0e0c13; --ink: #f7f6f3; --soft: #
 .when .w > span { background: linear-gradient(100deg, #ff5a3c, #ffd36b 30%, #5ff0d0 55%, #8a7bff 78%, #ff5a8a); background-clip: text; -webkit-background-clip: text; color: #0000; }
 /* cards that pass under the header fade out instead of colliding with it */
 @media (min-width: 641px) { html:not(.plain) .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -22px; pointer-events: none; background: linear-gradient(#08070a 55%, #0000); opacity: 0; transition: opacity .4s; }
-  html:not(.plain) [data-stop=inside] .bar::before { opacity: 1; } }
+  html:not(.plain) :is([data-stop=inside], [data-stop=aligned]) .bar::before { opacity: 1; }
+  html:not(.plain) [data-stop=aligned] .bar::before { background: linear-gradient(var(--day) 55%, #0000); } }
 .year ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .beam, .spark { position: absolute; left: 220px; top: 0; pointer-events: none; }
 .beam { width: 2px; bottom: 0; background: #ffffff2e; }
@@ -342,7 +352,6 @@ blockquote { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
   .hero { padding-bottom: calc(16px + var(--dock)); }
   .intro { max-width: 26em; padding: 20px 22px 22px; background: var(--card); }
   .contact { justify-content: center; padding-bottom: calc(110px + var(--dock)); }
-  footer { bottom: calc(10px + var(--dock)); }
   h2 { font-stretch: 105%; }
   /* the year rides along the top, the beam down the edge */
   .time { padding: 56vh var(--gutter) 60px; }
@@ -376,7 +385,6 @@ blockquote { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
   .side dl { grid-template-columns: auto 1fr; gap: 0 1.1em; }
   .side :is(dt, dd) { padding: 8px 0; }
   .side dd::before { display: block; }
-  footer { justify-content: space-between; gap: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -435,7 +443,7 @@ blockquote { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
   .work .label:hover > :is(img, .flip) { filter: saturate(1.2) contrast(1.05); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .in > :is(h2, h3) .w:hover > span, .bar a:hover, footer a:hover, .links a:hover, .tools li:hover, summary:hover { animation: split .5s var(--land); }
+  .in > :is(h2, h3) .w:hover > span, .bar a:hover, .links a:hover, .tools li:hover, summary:hover { animation: split .5s var(--land); }
 }
 
 /* ---------- Phones: the places you can go sit under the thumb, the settings stay at the top ---------- */
@@ -490,4 +498,6 @@ blockquote { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
 }
 /* The foil is three screens wide on every card, which a phone has to keep in memory: there it stays put */
 @media (max-width: 640px) { .work .label::after { inset: 0; --slide: 0%; transform: none; will-change: auto; } }
+/* the name on two lines, as large as it goes */
+@media (max-width: 640px) { .end { padding-top: 26px; } .end-name { flex-direction: column; font-size: 27cqi; } .end nav { gap: 0 20px; } .end nav a { margin: 0; } .end-top { font-size: 16px; gap: 6px; } }
 @media (max-width: 350px) { #view span { display: none; } .places a, .places .phone { font-size: 11.5px; } }
