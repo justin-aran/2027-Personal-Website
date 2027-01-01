@@ -39,8 +39,8 @@ function foil(parts) {
   return g;
 }
 
-function screen(words, boot) { // types the words, then shows the face
-  const face = new Image(); face.src = './me/face.webp';
+function screen(words, boot) { // types the words, then shows a face: the two photographs take turns
+  const faces = ['./me/face-thumbs-up.webp', './me/face.webp'].map((src) => Object.assign(new Image(), { src }));
   const c = document.createElement('canvas'); c.width = 768; c.height = 576;
   const x = c.getContext('2d'), map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   let last = -1;
@@ -52,8 +52,8 @@ function screen(words, boot) { // types the words, then shows the face
       x.fillRect(384 - 384 * wide, 288 - h / 2, 768 * wide, h);
       last = -1; map.needsUpdate = true; return;
     }
-    const tick = Math.floor(time * 9) % 170; const same = tick > 113 ? 200 : tick > 84 && tick < 105 ? 201 + (tick % 8 < 5) : tick; // nothing new to draw or send to the graphics chip
-    if (same === last) return; last = same;
+    const tick = Math.floor(time * 9) % 170, turn = Math.floor(time * 9 / 170) % faces.length, face = faces[turn]; const same = tick > 113 ? 200 : tick > 84 && tick < 105 ? 201 + (tick % 8 < 5) : tick; // nothing new to draw or send to the graphics chip
+    if (`${turn} ${same}` === last) return; last = `${turn} ${same}`;
     x.fillStyle = '#150302'; x.fillRect(0, 0, 768, 576);
     if (tick > 104 && face.complete && face.naturalWidth) { // scanned in from the top, row by row
       const h = 560, w = h * face.naturalWidth / face.naturalHeight, seen = Math.min(1, (tick - 104) / 9);
