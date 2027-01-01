@@ -19,7 +19,7 @@ export function motion() {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
   }, { rootMargin: '0px 0px -14% 0px' });
   document.querySelectorAll('.text, .label, .intro, .entry, .post, .time-head').forEach((el) => seen.observe(el));
-  document.documentElement.classList.add('moves'); // only now may anything start out hidden
+  if (!document.documentElement.classList.contains('plain')) document.documentElement.classList.add('moves'); // only now may anything start out hidden, and never on the plain page
 
   // Cards tip towards the pointer and catch the light like foil; buttons lean after it
   for (const el of document.querySelectorAll('.work .label, .go')) {

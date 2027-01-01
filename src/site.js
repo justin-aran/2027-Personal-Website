@@ -30,7 +30,7 @@ async function effects() {
   const first = !show, again = !!loading;
   keepPlace(() => { root.classList.remove('plain'); if (!first) root.classList.add('moves'); });
   if (first) {
-    try { show = await (loading ??= import('./main.js').then(({ museum }) => museum())); if (again && !root.classList.contains('plain')) show.open(); } catch (e) {
+    try { show = await (loading ??= import('./main.js').then(({ museum }) => museum())); if (again && !root.classList.contains('plain')) { root.classList.add('moves'); show.open(); } } catch (e) {
       console.warn('The effects need WebGL, so the plain page is shown instead.', e);
       root.classList.add('plain'); root.classList.remove('moves', 'railed'); button.hidden = true;
       return;
