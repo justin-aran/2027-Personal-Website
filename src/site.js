@@ -39,6 +39,8 @@ async function effects() {
 }
 function plain() {
   show?.close();
+  // The effects leave each block at the angle it had on screen. Take that off, so the plain page is as flat as a freshly loaded one
+  for (const el of document.querySelectorAll('.text, .label, h2, .tools')) for (const p of ['--near', '--v']) el.style.removeProperty(p);
   keepPlace(() => { root.classList.add('plain'); root.classList.remove('moves'); });
 }
 
